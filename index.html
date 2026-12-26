@@ -2271,7 +2271,7 @@ if (typeof supabase !== 'undefined') {
   );
 
   console.log("HavenCore Supabase connection initialized");
-</script><!-- Supabase Email Verification Block -->
+</script> <!-- Supabase Email Verification Block (Send only) -->
 <div id="emailVerifyBox" style="margin: 16px 0; padding: 12px; border: 1px solid #ddd; border-radius: 8px; max-width: 360px;">
   <input
     type="email"
@@ -2283,20 +2283,49 @@ if (typeof supabase !== 'undefined') {
   <button type="button" id="sendVerifyCodeBtn" style="padding: 8px 12px; cursor: pointer;">
     Send verification code
   </button>
-
-  <div id="verifyCodeRow" style="margin-top: 10px;">
-    <input
-      type="text"
-      id="verifyOtpInput"
-      placeholder="Enter 6-digit email code"
-      style="width: 100%; padding: 8px; margin-bottom: 8px; box-sizing: border-box;"
-    />
-    <button type="button" id="verifyCodeBtn" style="padding: 8px 12px; cursor: pointer;">
-      Verify code
-    </button>
-  </div>
-
   <p id="verifyStatusMsg" style="margin: 10px 0 0; font-size: 14px;"></p>
+</div>
+
+<script>
+  (function () {
+    const sendVerifyCodeBtn = document.getElementById("sendVerifyCodeBtn");
+    const verifyEmailInput = document.getElementById("verifyEmailInput");
+    const verifyStatusMsg = document.getElementById("verifyStatusMsg");
+
+    const existingEmail = document.getElementById("profEmail");
+    if (existingEmail && verifyEmailInput && !verifyEmailInput.value) {
+      verifyEmailInput.value = existingEmail.value.trim();
+    }
+
+    sendVerifyCodeBtn?.addEventListener("click", async () => {
+      const email = verifyEmailInput.value.trim();
+      if (!email) {
+        verifyStatusMsg.textContent = "Please enter an email address first.";
+        return;
+      }
+
+      sendVerifyCodeBtn.disabled = true;
+      verifyStatusMsg.textContent = "Sending verification code...";
+
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: true,
+        },
+      });
+
+      if (error) {
+        verifyStatusMsg.textContent = error.message || "Could not send code.";
+      } else {
+        verifyStatusMsg.textContent = "Check your inbox (and spam folder) for the code or link.";
+      }
+
+      sendVerifyCodeBtn.disabled = false;
+    });
+  })();
+</script>
+
+<p id="verifyStatusMsg" style="margin: 10px 0 0; font-size: 14px;"></p>
 </div>
 
 <script>
