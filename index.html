@@ -2259,6 +2259,18 @@ if (typeof supabase !== 'undefined') {
     } catch (_) {}
   });
 })();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const HAVENCORE_SUPABASE_URL = "Z3ufM8aQIECIK-0yobdSxQ_OqalEX9O";
+  const HAVENCORE_SUPABASE_KEY = "gkxGkhxXvXQ6yOKwkCXj9w_Uyh2Na0t";
+
+  const supabaseClient = window.supabase.createClient(
+    HAVENCORE_SUPABASE_URL,
+    HAVENCORE_SUPABASE_KEY
+  );
+
+  console.log("HavenCore Supabase connection initialized");
 </script>
 </body>
 </html>
