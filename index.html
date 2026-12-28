@@ -1527,64 +1527,125 @@ function hideAllPages() {
 function showRegister() { hideAllPages(); document.getElementById('registerPage').classList.remove('hidden'); window.scrollTo(0,0); }
 function showHome() { hideAllPages(); document.getElementById('homePage').classList.remove('hidden'); window.scrollTo(0,0); }
 function showDashboard() { hideAllPages(); document.getElementById('dashboardPage').classList.remove('hidden'); window.scrollTo(0,0); }
-function generateSixDigitCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
-function handleRegister(e) {
+// ================= REAL SUPABASE EMAIL OTP REGISTRATION =================
+
+let pendingRegistrationEmail = null;
+
+async function handleRegister(e) {
   e.preventDefault();
-  if (document.getElementById('regPass').value !== document.getElementById('regConfirmPass').value) {
+
+  const firstName = document.getElementById('regFirstName').value.trim();
+  const lastName = document.getElementById('regLastName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const password = document.getElementById('regPass').value;
+  const confirmPassword = document.getElementById('regConfirmPass').value;
+
+  if (password !== confirmPassword) {
     document.getElementById('passError').style.display = 'block';
     return;
   }
+
   document.getElementById('passError').style.display = 'none';
-  const firstName = document.getElementById('regFirstName').value.trim();
-  const lastName = document.getElementById('regLastName').value.trim();
-  const email = document.getElementById('regEmail').value.trim();
-  const code = generateSixDigitCode();
-  pendingEmailVerificationCode = code;
-  pendingRegistrationData = { fullName: `${firstName} ${lastName}`.trim(), email };
-  document.getElementById('verifyTargetEmail').textContent = email;
-  document.getElementById('generatedEmailCode').textContent = code;
-  document.getElementById('emailCodeInput').value = '';
-  document.getElementById('codeError').style.display = 'none';
-  document.getElementById('emailVerificationSection').classList.remove('hidden');
-  document.getElementById('sendVerifyCodeBtn').textContent = 'Verification Code Sent';
-  alert(`Verification code ${code} sent to ${email}. Enter it below to confirm your email.`);
+
+  const button = document.getElementById('sendVerifyCodeBtn');
+  button.disabled = true;
+  button.textContent = 'Sending verification email...';
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: `${firstName} ${lastName}`.trim()
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    pendingRegistrationEmail = email;
+
+    document.getElementById('verifyTargetEmail').textContent = email;
+    document.getElementById('emailCodeInput').value = '';
+    document.getElementById('codeError').style.display = 'none';
+    document.getElementById('emailVerificationSection').classList.remove('hidden');
+
+    alert('A real verification code has been sent to your email. Check your inbox and spam folder.');
+
+  } catch (error) {
+    alert('Registration error: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Send Email Verification Code';
+  }
 }
-function resendEmailVerificationCode() {
-  if (!pendingRegistrationData) return;
-  const code = generateSixDigitCode();
-  pendingEmailVerificationCode = code;
-  document.getElementById('generatedEmailCode').textContent = code;
-  document.getElementById('codeError').style.display = 'none';
-  alert(`New verification code ${code} sent to ${pendingRegistrationData.email}.`);
-}
-function confirmEmailVerification() {
-  const entered = document.getElementById('emailCodeInput').value.trim();
-  if (!pendingEmailVerificationCode || entered !== pendingEmailVerificationCode) {
+
+async function confirmEmailVerification() {
+  const token = document.getElementById('emailCodeInput').value.trim();
+
+  if (!pendingRegistrationEmail || token.length !== 6) {
     document.getElementById('codeError').style.display = 'block';
     return;
   }
-  document.getElementById('codeError').style.display = 'none';
-  const email = pendingRegistrationData?.email || '';
-  const fullName = pendingRegistrationData?.fullName || '';
-  if (fullName) {
-    document.getElementById('profName').value = fullName;
-    document.getElementById('headerUserName').textContent = fullName;
-    document.getElementById('welcomeName').textContent = fullName;
+
+  const button = document.getElementById('verifyEmailCodeBtn');
+  button.disabled = true;
+
+  try {
+    const { data, error } = await supabaseClient.auth.verifyOtp({
+      email: pendingRegistrationEmail,
+      token: token,
+      type: 'signup'
+    });
+
+    if (error) throw error;
+
+    const fullName = data.user?.user_metadata?.full_name || '';
+
+    if (fullName) {
+      document.getElementById('profName').value = fullName;
+      document.getElementById('headerUserName').textContent = fullName;
+      document.getElementById('welcomeName').textContent = fullName;
+    }
+
+    document.getElementById('profEmail').value = pendingRegistrationEmail;
+    document.getElementById('loginEmail').value = pendingRegistrationEmail;
+
+    alert('Your email has been verified and your Supabase account has been created.');
+
+    pendingRegistrationEmail = null;
+    document.getElementById('emailVerificationSection').classList.add('hidden');
+    document.getElementById('registerForm').reset();
+
+    showHome();
+
+  } catch (error) {
+    document.getElementById('codeError').textContent = error.message;
+    document.getElementById('codeError').style.display = 'block';
+  } finally {
+    button.disabled = false;
   }
-  if (email) {
-    document.getElementById('profEmail').value = email;
-    document.getElementById('loginEmail').value = email;
-  }
-  pendingEmailVerificationCode = null;
-  pendingRegistrationData = null;
-  document.getElementById('emailVerificationSection').classList.add('hidden');
-  document.getElementById('sendVerifyCodeBtn').textContent = 'Send Email Verification Code';
-  document.getElementById('registerForm').reset();
-  alert(`Email ${email} confirmed! Your HAVENCORE FINANCE account is ready for KYC/AML review.`);
-  showHome();
 }
+
+async function resendEmailVerificationCode() {
+  if (!pendingRegistrationEmail) return;
+
+  const { error } = await supabaseClient.auth.resend({
+    type: 'signup',
+    email: pendingRegistrationEmail
+  });
+
+  alert(error ? error.message : 'A new verification email has been sent.');
+}
+
+document.getElementById('verifyEmailCodeBtn')
+  ?.addEventListener('click', confirmEmailVerification);
+
+document.getElementById('resendVerifyCodeBtn')
+  ?.addEventListener('click', resendEmailVerificationCode);
+
+// ================= END REGISTRATION =================
 function openLogin() { document.getElementById('loginModal').style.display = 'flex'; }
 function closeLogin(e) { if (!e || e.target.id === 'loginModal') document.getElementById('loginModal').style.display = 'none'; }
 function handleLogin(e) {
