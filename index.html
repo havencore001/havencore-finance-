@@ -2389,6 +2389,224 @@ if (typeof supabase !== 'undefined') {
     });
   })();
     </script>
+
+<script>
+/* HAVENCORE FINANCE - CUSTOMER REGISTRATION */
+
+window.handleRegister = async function(event) {
+  event.preventDefault();
+
+  const form = event.target;
+  const client =
+    (typeof supabaseClient !== "undefined")
+      ? supabaseClient
+      : window.supabaseClient;
+
+  const firstName = form.querySelector("#regFirstName");
+  const lastName = form.querySelector("#regLastName");
+  const emailInput = form.querySelector('input[type="email"]');
+  const passwordInput = form.querySelector("#regPass");
+  const confirmInput = form.querySelector("#regConfirmPass");
+  const countryInput = form.querySelector("#countrySelect");
+  const phoneInput = form.querySelector('input[type="tel"]');
+  const agreement = form.querySelector("#c1");
+
+  const mainButton = form.querySelector("#sendVerifyCodeBtn");
+
+  const verifySection = document.getElementById(
+    "emailVerificationSection"
+  );
+  const targetEmail = document.getElementById("verifyTargetEmail");
+  const status = document.getElementById("verifyStatusMsg");
+
+  if (!client) {
+    alert("Supabase is not connected. Please check your Supabase client setup.");
+    return;
+  }
+
+  const email = emailInput?.value.trim().toLowerCase();
+  const password = passwordInput?.value;
+  const confirmPassword = confirmInput?.value;
+
+  if (!email || !password || !confirmPassword) {
+    alert("Please complete your email and password fields.");
+    return;
+  }
+
+  if (password.length < 8) {
+    alert("Your password must contain at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    alert("Your passwords do not match.");
+    return;
+  }
+
+  if (agreement && !agreement.checked) {
+    alert("Please confirm that your information is accurate.");
+    return;
+  }
+
+  if (mainButton) {
+    mainButton.disabled = true;
+    mainButton.textContent = "Creating account...";
+  }
+
+  try {
+    const { data, error } = await client.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          first_name: firstName?.value.trim() || "",
+          last_name: lastName?.value.trim() || "",
+          phone: phoneInput?.value.trim() || "",
+          country_code: countryInput?.value || ""
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (targetEmail) {
+      targetEmail.textContent = email;
+    }
+
+    if (verifySection) {
+      verifySection.classList.remove("hidden");
+      verifySection.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+
+    if (status) {
+      status.textContent =
+        "Verification code sent. Please check your email inbox and spam folder.";
+    }
+
+    if (mainButton) {
+      mainButton.textContent = "Verification code sent";
+    }
+
+  } catch (error) {
+    alert("Registration error: " + error.message);
+
+    if (mainButton) {
+      mainButton.disabled = false;
+      mainButton.textContent = "Send Email Verification Code";
+    }
+  }
+};
+
+
+/* VERIFY CUSTOMER EMAIL CODE */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+  const client =
+    (typeof supabaseClient !== "undefined")
+      ? supabaseClient
+      : window.supabaseClient;
+
+  if (!client) return;
+
+  const codeInput = document.getElementById("emailCodeInput");
+  const verifyButton = document.getElementById("verifyEmailCodeBtn");
+  const resendButton = document.getElementById("resendVerifyCodeBtn");
+  const targetEmail = document.getElementById("verifyTargetEmail");
+  const status = document.getElementById("verifyStatusMsg");
+  const codeError = document.getElementById("codeError");
+
+  if (verifyButton) {
+    verifyButton.addEventListener("click", async function() {
+      const email = targetEmail?.textContent.trim();
+      const token = codeInput?.value.trim();
+
+      if (!email || !token || !/^\d{6}$/.test(token)) {
+        if (status) {
+          status.textContent = "Enter your six-digit verification code.";
+        }
+        return;
+      }
+
+      verifyButton.disabled = true;
+      verifyButton.textContent = "Verifying...";
+
+      try {
+        const { error } = await client.auth.verifyOtp({
+          email: email,
+          token: token,
+          type: "signup"
+        });
+
+        if (error) throw error;
+
+        if (status) {
+          status.textContent =
+            "Your email is verified! Your HavenCore account has been created.";
+        }
+
+        if (codeError) codeError.style.display = "none";
+
+        if (codeInput) codeInput.disabled = true;
+
+        verifyButton.textContent = "Email Verified";
+
+      } catch (error) {
+        if (status) {
+          status.textContent = error.message;
+        }
+
+        if (codeError) {
+          codeError.style.display = "block";
+        }
+
+        verifyButton.disabled = false;
+        verifyButton.textContent = "Verify Code";
+      }
+    });
+  }
+
+
+  /* RESEND VERIFICATION CODE */
+
+  if (resendButton) {
+    resendButton.addEventListener("click", async function() {
+      const email = targetEmail?.textContent.trim();
+
+      if (!email) return;
+
+      resendButton.disabled = true;
+      resendButton.textContent = "Sending...";
+
+      try {
+        const { error } = await client.auth.resend({
+          type: "signup",
+          email: email
+        });
+
+        if (error) throw error;
+
+        if (status) {
+          status.textContent = "A new verification code has been sent.";
+        }
+
+      } catch (error) {
+        if (status) {
+          status.textContent = error.message;
+        }
+
+      } finally {
+        resendButton.disabled = false;
+        resendButton.textContent = "Resend Code";
+      }
+    });
+  }
+
+});
+      </script>
 </body>
 </html>
 
