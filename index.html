@@ -1,0 +1,1523 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAVENCORE FINANCE - Global Banking & Client Portal</title>
+<style>
+:root {
+  --navy: #0a1f44;
+  --navy-light: #163366;
+  --accent: #e63946;
+  --bg: #f4f7fb;
+  --card: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+html,body{width:100%;max-width:100%;overflow-x:hidden;background:#fff;color:var(--text)}
+img,svg,video,canvas{max-width:100%}
+input,select,textarea,button{max-width:100%;font:inherit}
+.hidden{display:none !important}
+
+/* HEADER */
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 5%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.06);position:sticky;top:0;z-index:99;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);font-size:18px;cursor:pointer}
+.logo img{height:24px}
+.nav-btns{display:flex;gap:10px;align-items:center}
+.btn-login{padding:8px 18px;border:1px solid #ccc;border-radius:20px;background:#fff;color:#222;cursor:pointer;font-weight:500}
+.btn-register{padding:8px 18px;border:none;border-radius:20px;background:var(--accent);color:#fff;cursor:pointer;font-weight:500}
+
+/* HOMEPAGE */
+.hero{padding:100px 5%;background:url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070') center/cover}
+.hero-card{background:#fff;padding:35px;border-radius:12px;max-width:620px;box-shadow:0 8px 25px rgba(0,0,0,0.1)}
+.hero-card h1{font-size:40px;color:var(--navy);margin-bottom:12px}
+.hero-card p{font-size:16px;line-height:1.7;color:#444}
+.section{padding:60px 5%}
+.section h2{font-size:30px;color:var(--navy);margin-bottom:12px}
+.section p{font-size:15px;line-height:1.8;color:#555}
+.bg-gray{background:#f7f9fc}
+.section img{width:100%;border-radius:10px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px;margin-top:25px}
+.card{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+.card img{width:100%;height:200px;object-fit:cover;margin-top:0;border-radius:0}
+.card-body{padding:20px}
+.card-body h3{color:var(--navy);margin-bottom:8px;font-size:18px}
+.stats{background:var(--navy);color:#fff;text-align:center;padding:60px 5%}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:20px}
+.stat h3{font-size:38px;margin-bottom:5px}
+footer{background:var(--navy);color:#ccc;padding:50px 5%}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px}
+footer h4{color:#fff;margin-bottom:12px}
+footer a{color:#ccc;text-decoration:none;display:block;margin:6px 0;font-size:14px}
+
+/* REGISTER PAGE */
+#registerPage{background:#f7f9fc;min-height:100vh;padding-bottom:40px}
+.secure-bar{display:flex;align-items:center;gap:5px;font-size:13px;color:#555}
+.container{max-width:650px;margin:25px auto 0;padding:0 20px}
+.reg-card{background:#fff;padding:28px;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06)}
+.reg-card h1{font-size:36px;color:var(--navy);line-height:1}
+.reg-card h2{font-size:24px;color:var(--navy);margin-bottom:8px}
+.subtitle{color:#666;font-size:14px;line-height:1.6;margin-bottom:20px}
+.section-title{font-size:17px;color:var(--navy);font-weight:700;margin:22px 0 12px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#333}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;background:#fff;min-width:0}
+.form-group small{color:#777;font-size:12px;display:block;margin-top:4px}
+.checkbox-wrap{display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-size:14px}
+.btn-submit{width:100%;padding:13px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;min-height:42px}
+.btn-submit:hover{background:var(--navy-light)}
+.btn-submit:disabled{opacity:0.7;cursor:not-allowed}
+.back-home{text-align:center;margin-top:18px}
+.back-home a{color:var(--navy);font-weight:600;text-decoration:none;cursor:pointer}
+.error-text{color:var(--accent);font-size:13px;margin-top:4px;display:none}
+.verify-box{background:#f0f6ff;border:1px solid #bfdbfe;border-radius:10px;padding:16px;margin-top:14px}
+
+/* 3-SECOND LOGIN LOADING SCREEN */
+#loginLoadingScreen{position:fixed;inset:0;background:linear-gradient(135deg,#0a1f44 0%,#163366 100%);color:#fff;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.loader-ring{width:52px;height:52px;border:4px solid rgba(255,255,255,0.22);border-top-color:#ffffff;border-radius:50%;animation:spinLoader 0.9s linear infinite}
+@keyframes spinLoader{to{transform:rotate(360deg)}}
+
+/* DASHBOARD */
+#dashboardPage{background:var(--bg);min-height:100vh}
+.dash-header{background:#fff;padding:12px 3%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:10px}
+.dash-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.notif-bell{position:relative;cursor:pointer;font-size:18px;background:#f1f5f9;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.notif-count{position:absolute;top:-2px;right:-2px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.notif-dropdown{display:none;position:absolute;top:52px;right:0;width:320px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.12);z-index:150;overflow:hidden}
+.notif-dropdown.active{display:block}
+.notif-item{padding:12px 15px;border-bottom:1px solid #f1f5f9;font-size:13px;line-height:1.4}
+.notif-item:last-child{border-bottom:none}
+.user-pill{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 10px;border-radius:20px;background:#f8fafc;border:1px solid var(--border)}
+.user-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.dash-layout{display:flex;min-height:calc(100vh - 63px);min-width:0}
+.sidebar{width:240px;background:var(--navy);color:#cbd5e1;padding:20px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.side-link{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;color:#cbd5e1;transition:0.2s}
+.side-link:hover,.side-link.active{background:rgba(255,255,255,0.12);color:#fff}
+.dash-main{flex:1;padding:24px 3%;max-width:1360px;overflow-x:hidden;min-width:0;width:100%}
+
+.fullscreen-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;padding:16px 22px;border-radius:12px;border:1px solid var(--border);margin-bottom:22px}
+.fullscreen-body{background:#fff;padding:28px;border-radius:14px;border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,0.03);min-width:0}
+.mode-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.mode-tab{padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:#f8fafc;color:var(--navy);font-weight:600;font-size:13.5px;cursor:pointer}
+.mode-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.crypto-box{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:18px;margin-bottom:16px;text-align:center}
+.crypto-qr{width:180px;height:180px;margin:12px auto;display:block;border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px}
+.crypto-addr{font-family:monospace;background:#fff;padding:10px 12px;border-radius:8px;border:1px solid var(--border);font-size:13px;word-break:break-all;margin:8px 0;color:var(--navy)}
+
+.support-fullscreen-box{display:flex;flex-direction:column;height:62vh;min-height:420px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#f8fafc}
+.support-fs-messages{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.support-fs-input{display:flex;gap:10px;padding:14px;background:#fff;border-top:1px solid var(--border)}
+.support-fs-input input{flex:1;padding:11px 16px;border:1px solid var(--border);border-radius:22px;font-size:14px;outline:none}
+.support-fs-input button{padding:11px 22px;border:none;border-radius:22px;background:var(--navy);color:#fff;font-weight:600;cursor:pointer}
+.msg-user{background:var(--navy);color:#fff;padding:10px 14px;border-radius:14px 14px 0 14px;align-self:flex-end;max-width:75%;word-wrap:break-word;font-size:14px}
+.msg-bot{background:#e9eef7;color:#111;padding:10px 14px;border-radius:14px 14px 14px 0;align-self:flex-start;max-width:75%;font-size:14px;line-height:1.45}
+
+.welcome-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:22px}
+.welcome-row h1{font-size:24px;color:var(--navy)}
+.account-switcher{display:flex;gap:8px;flex-wrap:wrap}
+.acc-tab{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:var(--navy)}
+.acc-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.hero-account-card{background:linear-gradient(135deg,#0a1f44 0%,#173a7a 100%);color:#fff;padding:26px;border-radius:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:22px;box-shadow:0 8px 20px rgba(10,31,68,0.18)}
+.acc-label{font-size:12px;text-transform:uppercase;letter-spacing:0.6px;opacity:0.78}
+.acc-big-num{font-size:32px;font-weight:700;margin-top:4px}
+.acc-sub-num{font-size:22px;font-weight:600;margin-top:4px}
+.acc-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:rgba(34,197,94,0.25);color:#86efac;margin-top:6px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}
+.kpi-card{background:#fff;padding:18px;border-radius:12px;border:1px solid var(--border);box-shadow:0 2px 6px rgba(0,0,0,0.03)}
+.kpi-title{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.kpi-val{font-size:22px;font-weight:700;color:var(--navy);margin-top:6px}
+.kpi-sub{font-size:12px;margin-top:4px}
+
+.panel{background:#fff;padding:22px;border-radius:12px;border:1px solid var(--border);margin-bottom:24px;box-shadow:0 2px 8px rgba(0,0,0,0.03);min-width:0}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.panel-header h3{color:var(--navy);font-size:17px}
+.quick-actions-groups{display:flex;flex-direction:column;gap:16px}
+.qa-group-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);margin-bottom:8px}
+.quick-actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.qa-btn{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:12px;cursor:pointer;text-align:left;transition:0.2s;font-size:13px;font-weight:600;color:var(--navy)}
+.qa-btn:hover{background:#eef3fb;border-color:var(--navy);transform:translateY(-1px)}
+.qa-icon{font-size:16px;width:36px;height:36px;border-radius:9px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qa-btn.accent .qa-icon{background:var(--accent)}
+.qa-meta{display:flex;flex-direction:column;line-height:1.25}
+.qa-sub{font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
+
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:24px}
+.chart-box{background:#fff;padding:20px;border-radius:12px;border:1px solid var(--border);min-width:0}
+.chart-box h4{color:var(--navy);font-size:15px;margin-bottom:14px;display:flex;justify-content:space-between}
+.bar-chart{display:flex;align-items:flex-end;justify-content:space-between;height:150px;padding-top:20px;gap:8px;border-bottom:1px solid var(--border)}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-fill{width:100%;max-width:34px;border-radius:6px 6px 0 0;transition:0.4s}
+.bar-lbl{font-size:11px;color:var(--muted)}
+.donut-wrap{display:flex;align-items:center;gap:24px;justify-content:center;padding:10px 0}
+.donut{width:130px;height:130px;border-radius:50%;background:conic-gradient(#16a34a 0% 50%,#e2e8f0 50% 100%);position:relative;display:flex;align-items:center;justify-content:center}
+.donut::after{content:"";width:82px;height:82px;background:#fff;border-radius:50%;position:absolute}
+.donut-center{position:relative;z-index:2;text-align:center;font-size:12px;font-weight:700;color:var(--navy)}
+
+.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:620px;border-collapse:collapse;font-size:13.5px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+th{background:#f8fafc;color:var(--navy);font-weight:600}
+.status-pill{padding:3px 10px;border-radius:12px;font-size:11.5px;font-weight:600;display:inline-block}
+.st-completed{background:#dcfce7;color:#166534}
+.st-pending{background:#fef3c7;color:#92400e}
+.st-failed{background:#fee2e2;color:#991b1b}
+.st-reversed{background:#e2e8f0;color:#334155}
+
+.filter-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.filter-bar input,.filter-bar select{padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:13px;width:100%;min-width:0}
+.pagination{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px;color:var(--muted)}
+.page-btns{display:flex;gap:6px}
+.page-btn{padding:6px 12px;border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer}
+.page-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.accounts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+.acc-detail-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px;position:relative;min-width:0}
+.acc-detail-card h4{color:var(--navy);font-size:18px;margin-bottom:4px}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.receipt-box{border:1px dashed #94a3b8;background:#f8fafc;padding:22px;border-radius:12px}
+.receipt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:13.5px}
+
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.switch{position:relative;display:inline-block;width:44px;height:24px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#cbd5e1;transition:.3s;border-radius:24px}
+.slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:white;transition:.3s;border-radius:50%}
+input:checked + .slider{background:var(--navy)}
+input:checked + .slider:before{transform:translateX(20px)}
+
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.55);justify-content:center;align-items:center;z-index:300;padding:16px}
+.modal-content{background:#fff;padding:26px;border-radius:14px;width:100%;max-width:450px;max-height:90vh;overflow-y:auto;box-shadow:0 15px 35px rgba(0,0,0,0.2)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-header h3{color:var(--navy);font-size:19px}
+.close-x{cursor:pointer;font-size:20px;color:var(--muted)}
+.btn-outline{padding:9px 16px;border:1px solid var(--border);background:#fff;color:var(--navy);border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;min-height:42px}
+.btn-primary{padding:9px 16px;border:none;background:var(--navy);color:#fff;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;min-height:42px}
+
+.virtual-card{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:24px;border-radius:16px;margin-bottom:16px;max-width:440px;width:100%}
+.virtual-card.physical-theme{background:linear-gradient(135deg,#1e293b,#0f766e)}
+.virtual-card.frozen{filter:grayscale(0.85);opacity:0.8}
+.card-item-row{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;max-width:540px}
+.fee-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:9px;padding:11px 12px;font-size:13px;line-height:1.5;margin:10px 0 14px}
+.delivery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+/* ADMIN */
+#havenAdmin{position:fixed;inset:0;z-index:99999;overflow-y:auto;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+#havenAdmin.ha-hidden{display:none!important}
+.ha-top{background:#0b2045;color:white;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ha-top h2{margin:0;font-size:20px}
+.ha-top p{margin:5px 0 0;font-size:12px;color:#cbd5e1}
+.ha-btn{border:0;border-radius:8px;padding:11px 15px;background:#0b2045;color:white;cursor:pointer}
+.ha-top .ha-btn{background:#fff;color:#0b2045}
+.ha-wrap{max-width:1250px;margin:auto;padding:20px}
+.ha-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin:20px 0}
+.ha-card{background:white;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 3px 12px #0000000a;min-width:0}
+.ha-stat-label{color:#64748b;font-size:13px}
+.ha-stat-number{font-size:27px;font-weight:bold;margin-top:9px;color:#0b2045}
+.ha-table-scroll{overflow-x:auto}
+.ha-table{width:100%;border-collapse:collapse;font-size:13px}
+.ha-table th,.ha-table td{padding:12px 10px;text-align:left;border-bottom:1px solid #e5eaf0;white-space:nowrap}
+.ha-table th{background:#f8fafc;color:#334155}
+.ha-field{margin:12px 0}
+.ha-field label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+.ha-field input,.ha-field select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:14px}
+.ha-message{font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+.ha-muted{color:#64748b;font-size:13px}
+
+@media(max-width:768px){
+  .dash-layout{flex-direction:column}
+  .sidebar{width:100%;flex-direction:row;overflow-x:auto;padding:10px}
+  .side-link{white-space:nowrap}
+  .hero-account-card{grid-template-columns:1fr;padding:18px}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-card h1{font-size:30px}
+}
+@media(max-width:480px){
+  .kpi-grid,.quick-actions-grid,.delivery-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- 3-SECOND LOGIN LOADING SCREEN -->
+<div id="loginLoadingScreen" class="hidden">
+  <div class="loader-ring"></div>
+  <div style="font-size:28px;font-weight:800;letter-spacing:1px">HAVENCORE FINANCE</div>
+  <div style="font-size:14px;opacity:0.85">Securing your session and loading your dashboard...</div>
+</div>
+
+<!-- 1. HOMEPAGE -->
+<div id="homePage">
+  <header>
+    <div class="logo" onclick="showHome()"><img src="https://img.icons8.com/color/48/bank.png" alt="Logo">HAVENCORE FINANCE</div>
+    <div class="nav-btns">
+      <button class="btn-login" onclick="openLogin()">Login</button>
+      <button class="btn-register" onclick="showRegister()">Register</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="hero-card">
+      <h1>HAVENCORE FINANCE</h1>
+      <p>Providing integrated banking, markets, treasury, investment and risk management solutions to corporations, governments and institutions across global markets.</p>
+    </div>
+  </section>
+  <section class="section">
+    <h2>About HAVENCORE FINANCE</h2>
+    <p>HAVENCORE FINANCE is one of the world's leading financial institutions, serving millions of consumer, corporate, institutional and government clients globally through a comprehensive suite of banking and financial services.</p>
+  </section>
+  <section class="section bg-gray">
+    <h2>Who We Are</h2>
+    <p>With a history spanning more than a century, HAVENCORE FINANCE has played a central role in global economic development, capital formation and financial innovation.</p>
+    <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=1632" alt="Who We Are">
+  </section>
+  <section class="section">
+    <h2>Industries We Serve</h2>
+    <div class="grid">
+      <div class="card"><img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=1470" alt="Energy"><div class="card-body"><h3>Energy & Infrastructure</h3><p>Project finance, advisory and risk management for global energy development.</p></div></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1470" alt="Technology"><div class="card-body"><h3>Technology & Innovation</h3><p>Supporting global technology leaders through capital markets and growth financing.</p></div></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?q=80&w=1587" alt="Healthcare"><div class="card-body"><h3>Healthcare & Life Sciences</h3><p>Financial solutions for healthcare systems and life science innovators.</p></div></div>
+    </div>
+  </section>
+  <section class="stats">
+    <div class="stats-grid">
+      <div class="stat"><h3>35+</h3><p>Countries</p></div>
+      <div class="stat"><h3>150+</h3><p>Markets Served</p></div>
+      <div class="stat"><h3>$3T+</h3><p>Assets Managed</p></div>
+      <div class="stat"><h3>200k+</h3><p>Employees</p></div>
+    </div>
+  </section>
+  <footer>
+    <div class="footer-grid">
+      <div><h4>Contact</h4><a href="mailto:support@havencorefinance.com">Email: support@havencorefinance.com</a></div>
+      <div><h4>Global Locations</h4><a href="#">Americas</a><a href="#">Europe, Middle East & Africa</a><a href="#">Asia-Pacific</a></div>
+      <div><h4>About</h4><a href="#">About HAVENCORE FINANCE</a><a href="#">Governance & Risk</a><a href="#">Sustainability</a></div>
+    </div>
+    <p style="text-align:center;margin-top:30px">&copy; 2026 HAVENCORE FINANCE</p>
+  </footer>
+</div>
+
+<!-- 2. REGISTER PAGE -->
+<div id="registerPage" class="hidden">
+  <header>
+    <div class="logo" onclick="showHome()"><img src="https://img.icons8.com/color/48/bank.png" alt="Logo">HAVENCORE FINANCE</div>
+    <div class="secure-bar">Secure Onboarding</div>
+  </header>
+  <div class="container">
+    <div class="reg-card">
+      <h1>Client</h1>
+      <h2>Registration</h2>
+      <p class="subtitle">Create a new HAVENCORE FINANCE account and confirm your email address with a real verification code sent via Supabase. All onboarding is subject to KYC, AML and regulatory review.</p>
+    </div>
+    <form id="registerForm" class="reg-card" onsubmit="handleRegister(event)">
+      <h3 class="section-title">Personal Information</h3>
+      <div class="form-group"><label>First Name</label><input type="text" id="regFirstName" required></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="regLastName" required></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" required></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone" required></div>
+      <div class="form-group"><label>Date of Birth</label><input type="date" id="regDob" required></div>
+      <div class="form-group"><label>Nationality</label><input type="text" id="regNationality" required></div>
+
+      <h3 class="section-title">Identity Verification (KYC)</h3>
+      <div class="form-group"><label>Government ID / Passport</label><input type="file" required></div>
+      <div class="form-group"><label>Country of Residence</label><select id="countrySelect" required><option value="">Select country</option></select></div>
+      <div class="form-group"><label>Proof of Address</label><input type="file" required></div>
+
+      <h3 class="section-title">Security</h3>
+      <div class="form-group"><label>Password</label><input type="password" id="regPass" minlength="8" required></div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="regConfirmPassword" minlength="8" required>
+        <div id="passError" class="error-text">Passwords do not match.</div>
+      </div>
+      <div class="checkbox-wrap"><input type="checkbox" id="c1" required><label for="c1">I confirm the information provided is accurate.</label></div>
+      <button type="submit" class="btn-submit" id="sendVerifyCodeBtn">Send Email Verification Code</button>
+
+      <!-- Real Supabase Email OTP Verification Section -->
+      <div id="emailVerificationSection" class="verify-box hidden">
+        <p style="font-size:13px;color:#475569;margin-top:4px;">
+          Confirm Your Email Address: <strong id="verifyTargetEmail"></strong>
+        </p>
+        <div class="form-group" style="margin-top:10px;">
+          <label>Enter 6-Digit Verification Code</label>
+          <input type="text" id="emailCodeInput" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" />
+          <div id="codeError" class="error-text">Invalid verification code. Please check and try again.</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="verifyEmailCodeBtn" style="flex:1;padding:11px;">Verify Code</button>
+          <button type="button" class="btn-outline" id="resendVerifyCodeBtn">Resend Code</button>
+        </div>
+        <p id="verifyStatusMsg" style="font-size:13px;margin-top:8px;color:#0a1f44;"></p>
+      </div>
+      <div class="back-home"><a onclick="showHome()">&larr; Back To Home</a></div>
+    </form>
+  </div>
+</div>
+
+<!-- 3. CUSTOMER BANKING DASHBOARD -->
+<div id="dashboardPage" class="hidden">
+  <div class="dash-header">
+    <div class="logo" onclick="switchDashTab('overview')"><img src="https://img.icons8.com/color/48/bank.png" alt="Logo">HAVENCORE FINANCE</div>
+    <div class="dash-header-right">
+      <span id="regionBadge" style="font-size:12px;color:var(--muted);background:#f1f5f9;padding:5px 10px;border-radius:14px">EN / USD ($ United States)</span>
+      <div style="position:relative">
+        <div class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-count" id="notifCount">1</span></div>
+        <div id="notifDropdown" class="notif-dropdown">
+          <div style="padding:12px 15px;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+            <span>Notifications</span>
+            <span style="font-size:12px;color:var(--accent);cursor:pointer" onclick="markAllRead()">Clear</span>
+          </div>
+          <div id="notifList">
+            <div class="notif-item"><strong>Account Ready:</strong> Your HAVENCORE FINANCE accounts are initialized at $0.00.</div>
+          </div>
+        </div>
+      </div>
+      <div class="user-pill" onclick="switchDashTab('profile')">
+        <img id="headerAvatarImg" class="user-avatar hidden" alt="Avatar">
+        <div id="headerAvatarFallback" class="user-avatar">HC</div>
+        <span id="headerUserName" style="font-size:13.5px;font-weight:600;color:var(--navy)">Client</span>
+      </div>
+      <button id="havenAdminOpenButton" class="btn-outline hidden" onclick="openAdminDashboard()">Admin Dashboard</button>
+      <button class="btn-outline" onclick="handleLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <div class="side-link active" id="nav-overview" onclick="switchDashTab('overview')">Dashboard Overview</div>
+      <div class="side-link" id="nav-accounts" onclick="switchDashTab('accounts')">Accounts</div>
+      <div class="side-link" id="nav-transfers" onclick="switchDashTab('transfers')">Money Transfers</div>
+      <div class="side-link" id="nav-transactions" onclick="switchDashTab('transactions')">Transactions</div>
+      <div class="side-link" id="nav-profile" onclick="switchDashTab('profile')">Profile & Security</div>
+      <div class="side-link" id="nav-support" onclick="openFullScreenAction('support')">Contact Support</div>
+    </aside>
+
+    <main class="dash-main">
+      <!-- FULL-SCREEN ACTION WORKSPACE -->
+      <div id="fullScreenActionView" class="hidden">
+        <div class="fullscreen-topbar">
+          <div>
+            <h1 id="fsActionTitle" style="font-size:22px;color:var(--navy)">Action</h1>
+            <p id="fsActionSubtitle" style="font-size:13px;color:var(--muted)">Full-screen banking module</p>
+          </div>
+          <button class="btn-outline" onclick="switchDashTab('overview')">&larr; Back to Dashboard</button>
+        </div>
+        <div id="fsActionBody" class="fullscreen-body"></div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="tab-overview">
+        <div class="welcome-row">
+          <div>
+            <h1>Welcome back, <span id="welcomeName">Client</span></h1>
+            <p style="font-size:13.5px;color:var(--muted)" id="welcomeSubtitle">Global financial summary &bull; Language: EN &bull; Currency: USD &bull; Country: United States</p>
+          </div>
+          <div class="account-switcher" id="overviewAccountTabs"></div>
+        </div>
+        <div class="hero-account-card">
+          <div>
+            <div class="acc-label" id="ovAccType">CHECKING ACCOUNT</div>
+            <div style="font-size:14px;margin-top:4px;opacity:0.9">Account No: <strong id="ovMaskedNum">.... 4829</strong></div>
+            <span class="acc-badge" id="ovStatus">ACTIVE</span>
+          </div>
+          <div>
+            <div class="acc-label">Account Balance</div>
+            <div class="acc-big-num" id="ovCurrentBal">$0.00</div>
+            <div style="font-size:12px;opacity:0.8">Ledger Balance (<span class="ovCurrency">USD</span>)</div>
+          </div>
+          <div>
+            <div class="acc-label">Available Balance</div>
+            <div class="acc-sub-num" id="ovAvailBal">$0.00</div>
+            <div style="font-size:12px;opacity:0.8" id="ovPendingNote">$0.00 held in pending items</div>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-title">Total Deposits</div><div class="kpi-val" style="color:var(--success)" id="kpiDeposits">$0.00</div><div class="kpi-sub" style="color:var(--muted)">Recorded credits</div></div>
+          <div class="kpi-card"><div class="kpi-title">Total Withdrawals</div><div class="kpi-val" style="color:var(--danger)" id="kpiWithdrawals">$0.00</div><div class="kpi-sub" style="color:var(--muted)">Bill payments</div></div>
+          <div class="kpi-card"><div class="kpi-title">Total Transfers</div><div class="kpi-val" id="kpiTransfers">$0.00</div><div class="kpi-sub" style="color:var(--muted)">Domestic & wire</div></div>
+          <div class="kpi-card"><div class="kpi-title">Pending Transactions</div><div class="kpi-val" style="color:var(--warning)" id="kpiPending">$0.00</div><div class="kpi-sub" style="color:var(--muted)" id="kpiPendingCount">0 items clearing</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>Quick Actions</h3><span style="font-size:12px;color:var(--muted)">Opens in full screen</span></div>
+          <div class="quick-actions-groups">
+            <div>
+              <div class="qa-group-label">Money Movement</div>
+              <div class="quick-actions-grid">
+                <div class="qa-btn accent" onclick="switchDashTab('transfers')"><div class="qa-icon">&#8644;</div><div class="qa-meta">Transfer Money<span class="qa-sub">Domestic & wire</span></div></div>
+                <div class="qa-btn" onclick="openFullScreenAction('deposit')"><div class="qa-icon">&#43;</div><div class="qa-meta">Deposit<span class="qa-sub">Bank transfer & BTC</span></div></div>
+                <div class="qa-btn" onclick="openFullScreenAction('bills')"><div class="qa-icon">&#128196;</div><div class="qa-meta">Pay Bills<span class="qa-sub">Utilities & tax</span></div></div>
+                <div class="qa-btn" onclick="switchDashTab('transactions')"><div class="qa-icon">&#128202;</div><div class="qa-meta">View Transactions<span class="qa-sub">Ledger & CSV</span></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="qa-group-label">Cards, Credit & Account</div>
+              <div class="quick-actions-grid">
+                <div class="qa-btn" onclick="openFullScreenAction('cards')"><div class="qa-icon">&#128179;</div><div class="qa-meta">Card Center<span class="qa-sub">Apply & manage</span></div></div>
+                <div class="qa-btn" onclick="openFullScreenAction('loan')"><div class="qa-icon">&#127974;</div><div class="qa-meta">Apply Loan<span class="qa-sub">Credit lines</span></div></div>
+                <div class="qa-btn" onclick="switchDashTab('profile')"><div class="qa-icon">&#128100;</div><div class="qa-meta">Manage Profile<span class="qa-sub">KYC & 2FA</span></div></div>
+                <div class="qa-btn" onclick="openFullScreenAction('region')"><div class="qa-icon">&#127760;</div><div class="qa-meta">Language & Region<span class="qa-sub">Country FX & lang</span></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="qa-group-label">Help Desk</div>
+              <div class="quick-actions-grid">
+                <div class="qa-btn" onclick="openFullScreenAction('support')"><div class="qa-icon">&#128172;</div><div class="qa-meta">Contact Support<span class="qa-sub">Full-screen desk</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>Recent & Pending Transactions</h3><button class="btn-outline" onclick="switchDashTab('transactions')">View All History &rarr;</button></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Transaction ID</th><th>Date</th><th>Description</th><th>Type</th><th>Status</th><th>Amount</th></tr></thead>
+              <tbody id="overviewTxBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ACCOUNTS -->
+      <div id="tab-accounts" class="hidden">
+        <div class="welcome-row"><div><h1>Your Accounts</h1><p style="font-size:13.5px;color:var(--muted)">Manage your Checking, Savings, and Business accounts.</p></div></div>
+        <div class="accounts-grid" id="accountsListGrid"></div>
+        <div class="panel" style="margin-top:24px">
+          <div class="panel-header"><h3 id="selectedAccountHistoryTitle">Account Transaction History</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Transaction ID</th><th>Date</th><th>Type</th><th>Description</th><th>Status</th><th>Amount</th><th>Balance After</th></tr></thead>
+              <tbody id="accountSpecificTxBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MONEY TRANSFERS -->
+      <div id="tab-transfers" class="hidden">
+        <div class="welcome-row"><div><h1>Money Transfers</h1><p style="font-size:13.5px;color:var(--muted)">Initiate domestic or international wire transfers.</p></div></div>
+        <div class="two-col">
+          <div class="panel">
+            <h3 style="color:var(--navy);margin-bottom:16px">Initiate Transfer</h3>
+            <form onsubmit="previewTransfer(event)">
+              <div class="form-group"><label>From Account</label><select id="tfFromAccount"></select></div>
+              <div class="form-group"><label>Recipient Full Name / Company</label><input type="text" id="tfRecipient" placeholder="e.g., Meridian Global Corp" required></div>
+              <div class="form-group"><label>Recipient Account Number / IBAN</label><input type="text" id="tfRecipAcc" placeholder="e.g., 8840192837" required></div>
+              <div class="form-group"><label>Recipient Bank</label><input type="text" id="tfBank" placeholder="e.g., Barclays Bank PLC" required></div>
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
+                <div class="form-group"><label>Amount</label><input type="number" id="tfAmount" min="0.01" step="0.01" placeholder="0.00" required></div>
+                <div class="form-group"><label>Currency</label><select id="tfCurrency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="NGN">NGN</option></select></div>
+              </div>
+              <div class="form-group"><label>Description / Reference</label><input type="text" id="tfDesc" placeholder="e.g., Invoice #4092 Settlement" required></div>
+              <button type="submit" class="btn-submit">Review & Confirm Transfer</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h3>Transaction Receipt</h3><button class="btn-outline" onclick="window.print()">Print Receipt</button></div>
+            <div id="receiptContainer" class="receipt-box">
+              <div style="text-align:center;margin-bottom:16px">
+                <strong style="color:var(--navy);font-size:17px">HAVENCORE FINANCE OFFICIAL RECEIPT</strong>
+                <div style="font-size:12px;color:var(--muted)" id="rcpDate">No transfer recorded yet</div>
+              </div>
+              <div class="receipt-row"><span>Transaction ID:</span><strong id="rcpId">-</strong></div>
+              <div class="receipt-row"><span>Status:</span><span class="status-pill st-reversed" id="rcpStatus">Awaiting Transfer</span></div>
+              <div class="receipt-row"><span>Sender:</span><strong id="rcpSender">Client (.... 4829)</strong></div>
+              <div class="receipt-row"><span>Recipient:</span><strong id="rcpRecipient">-</strong></div>
+              <div class="receipt-row"><span>Recipient Account:</span><span id="rcpRecipAcc">-</span></div>
+              <div class="receipt-row"><span>Reference:</span><span id="rcpDesc">-</span></div>
+              <div class="receipt-row" style="border-bottom:none;font-size:16px;padding-top:12px"><span>Total Amount:</span><strong style="color:var(--navy)" id="rcpAmount">$0.00 USD</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: TRANSACTIONS -->
+      <div id="tab-transactions" class="hidden">
+        <div class="welcome-row">
+          <div><h1>Transaction History</h1><p style="font-size:13.5px;color:var(--muted)">Search, filter, and export your complete account ledger.</p></div>
+          <button class="btn-primary" onclick="exportTransactionsCSV()">Export CSV</button>
+        </div>
+        <div class="panel">
+          <div class="filter-bar">
+            <input type="text" id="filterSearch" placeholder="Search ID, description, party..." oninput="renderTransactionsTable(1)">
+            <select id="filterType" onchange="renderTransactionsTable(1)"><option value="ALL">All Types</option><option value="Deposit">Deposit</option><option value="Withdrawal">Withdrawal</option><option value="Transfer">Transfer</option></select>
+            <select id="filterStatus" onchange="renderTransactionsTable(1)"><option value="ALL">All Statuses</option><option value="Completed">Completed</option><option value="Pending">Pending</option><option value="Failed">Failed</option><option value="Reversed">Reversed</option></select>
+            <input type="date" id="filterDateFrom" onchange="renderTransactionsTable(1)" title="From Date">
+            <input type="date" id="filterDateTo" onchange="renderTransactionsTable(1)" title="To Date">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Transaction ID</th><th>Date</th><th>Type</th><th>Description</th><th>Sender / Recipient</th><th>Amount</th><th>Status</th><th>Balance After</th></tr></thead>
+              <tbody id="fullTxTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination"><span id="txPaginationInfo">0 results</span><div class="page-btns" id="txPaginationBtns"></div></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: PROFILE & SECURITY -->
+      <div id="tab-profile" class="hidden">
+        <div class="welcome-row"><div><h1>Profile & Security Settings</h1><p style="font-size:13.5px;color:var(--muted)">Update your personal details, notification preferences, and security controls.</p></div></div>
+        <div class="two-col">
+          <div class="panel">
+            <h3 style="color:var(--navy);margin-bottom:16px">Personal Information</h3>
+            <form onsubmit="saveProfile(event)">
+              <div class="form-group" style="display:flex;align-items:center;gap:14px">
+                <div id="profilePreviewAvatar" style="width:56px;height:56px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;overflow:hidden">HC</div>
+                <div><label style="margin-bottom:4px">Profile Picture</label><input type="file" accept="image/*" onchange="updateProfilePicture(event)"></div>
+              </div>
+              <div class="form-group"><label>Full Name</label><input type="text" id="profName" value="Client" required></div>
+              <div class="form-group"><label>Email Address</label><input type="email" id="profEmail" value="" required></div>
+              <div class="form-group"><label>Phone Number</label><input type="tel" id="profPhone" value="" required></div>
+              <div class="form-group"><label>Residential Address</label><input type="text" id="profAddress" value="" required></div>
+              <button type="submit" class="btn-submit">Save Profile Changes</button>
+            </form>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="panel" style="margin-bottom:0">
+              <h3 style="color:var(--navy);margin-bottom:12px">Security Settings</h3>
+              <div class="toggle-row">
+                <div><strong style="font-size:14px">Two-Factor Authentication (2FA)</strong><div style="font-size:12px;color:var(--muted)">Require authenticator code on login & wire transfers</div></div>
+                <label class="switch"><input type="checkbox" id="toggle2FA" checked><span class="slider"></span></label>
+              </div>
+              <form onsubmit="updatePassword(event)" style="margin-top:16px">
+                <div class="form-group"><label>New Password</label><input type="password" id="newSecPass" placeholder="Minimum 8 characters" minlength="8" required></div>
+                <button type="submit" class="btn-outline" style="width:100%">Update Encrypted Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal" onclick="closeLogin(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Login to HAVENCORE FINANCE</h3>
+      <span class="close-x" onclick="closeLogin()">&times;</span>
+    </div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPass" required></div>
+      <p id="loginError" class="error-text" style="margin-bottom:8px;"></p>
+      <button type="submit" class="btn-submit" id="loginSubmitBtn">Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<section id="havenAdmin" class="ha-hidden">
+  <header class="ha-top">
+    <div><h2>HAVENCORE FINANCE</h2><p>Secure Administration Centre</p></div>
+    <button class="ha-btn" onclick="haClose()">Exit Dashboard</button>
+  </header>
+  <main class="ha-wrap">
+    <h2>Admin Overview</h2>
+    <p id="haStatus" class="ha-muted">Checking administrator access...</p>
+    <div class="ha-stats">
+      <div class="ha-card"><div class="ha-stat-label">Total Customers</div><div class="ha-stat-number" id="haCustomerCount">-</div></div>
+      <div class="ha-card"><div class="ha-stat-label">Total Accounts</div><div class="ha-stat-number" id="haAccountCount">-</div></div>
+      <div class="ha-card"><div class="ha-stat-label">Recent Transactions</div><div class="ha-stat-number" id="haTransactionCount">-</div></div>
+    </div>
+    <div class="ha-card">
+      <h3>Customer Accounts</h3>
+      <button class="ha-btn" onclick="haLoad()">Refresh Data</button>
+      <div class="ha-table-scroll">
+        <table class="ha-table">
+          <thead><tr><th>Customer ID</th><th>Account ID</th><th>Currency</th><th>Balance</th></tr></thead>
+          <tbody id="haAccounts"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ha-card">
+      <h3>Manual Account Adjustment</h3>
+      <p class="ha-muted">All adjustments require a reason and are recorded in the audit log.</p>
+      <div class="ha-field"><label>Account ID</label><input id="haTargetAccount" placeholder="Paste customer account ID"></div>
+      <div class="ha-field"><label>Adjustment Type</label><select id="haAdjustmentType"><option value="credit">Credit account</option><option value="debit">Debit account</option></select></div>
+      <div class="ha-field"><label>Amount</label><input id="haAdjustmentAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></div>
+      <div class="ha-field"><label>Reason</label><input id="haAdjustmentReason" placeholder="Explain why this adjustment is required"></div>
+      <button class="ha-btn" onclick="haAdjust()">Submit Adjustment</button>
+      <p id="haAdjustmentMessage" class="ha-message"></p>
+    </div>
+    <div class="ha-card">
+      <h3>Recent Transactions</h3>
+      <div class="ha-table-scroll">
+        <table class="ha-table">
+          <thead><tr><th>Transaction ID</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="haTransactions"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ha-card">
+      <h3>Administrator Audit Log</h3>
+      <div class="ha-table-scroll">
+        <table class="ha-table">
+          <thead><tr><th>Action</th><th>Amount</th><th>Reason</th><th>Date</th></tr></thead>
+          <tbody id="haAudit"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- 1. LOAD SUPABASE ONCE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- 2. SINGLE CLEAN APPLICATION SCRIPT -->
+<script>
+const HAVENCORE_SUPABASE_URL = "https://wsmwclfkuqfnfrjofvjm.supabase.co";
+const HAVENCORE_SUPABASE_KEY = "sb_publishable_Z3ufM8aQIECIK-0yobdSxQ_OqalEX9O";
+const supabaseClient = window.supabase.createClient(
+  HAVENCORE_SUPABASE_URL,
+  HAVENCORE_SUPABASE_KEY
+);
+
+const BTC_WALLET_ADDRESS = "bc1qszzey2qlf2ak4vgwznr0v7slcaa2xyenr5k08a";
+const BTC_QR_URL = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(BTC_WALLET_ADDRESS)}`;
+
+const accountsData = [
+  { id: "ACC-CHK-9012", type: "Checking Account", maskedNumber: ".... 4829", currentBalance: 0.00, availableBalance: 0.00, currency: "USD", status: "Active" },
+  { id: "ACC-SAV-4418", type: "Savings Account", maskedNumber: ".... 7193", currentBalance: 0.00, availableBalance: 0.00, currency: "USD", status: "Active" },
+  { id: "ACC-BIZ-8830", type: "Business Account", maskedNumber: ".... 2054", currentBalance: 0.00, availableBalance: 0.00, currency: "USD", status: "Active" }
+];
+
+const countryProfiles = {
+  "United States": { lang: "EN", currency: "USD", symbol: "$" },
+  "United Kingdom": { lang: "EN", currency: "GBP", symbol: "£" },
+  "Canada": { lang: "EN", currency: "CAD", symbol: "C$" },
+  "Nigeria": { lang: "EN", currency: "NGN", symbol: "₦" },
+  "Germany": { lang: "DE", currency: "EUR", symbol: "€" },
+  "France": { lang: "FR", currency: "EUR", symbol: "€" },
+  "United Arab Emirates": { lang: "EN", currency: "AED", symbol: "AED " },
+  "Singapore": { lang: "EN", currency: "SGD", symbol: "S$" },
+  "Switzerland": { lang: "DE", currency: "CHF", symbol: "CHF " },
+  "Japan": { lang: "JA", currency: "JPY", symbol: "¥" },
+  "Australia": { lang: "EN", currency: "AUD", symbol: "A$" },
+  "South Africa": { lang: "EN", currency: "ZAR", symbol: "R" }
+};
+
+let activeRegion = { country: "United States", lang: "EN", currency: "USD", symbol: "$" };
+let activeAccountIndex = 0;
+let pendingTransferPayload = null;
+let transactionsData = [];
+let issuedCards = [];
+let selectedCardIndex = 0;
+let pendingRegistrationEmail = null;
+let supportMessages = [
+  { sender: "bot", text: "Hello! Welcome to HAVENCORE FINANCE Client Support. How can we assist you today?" }
+];
+
+function fmtMoney(num, curr = activeRegion.currency, sym = activeRegion.symbol) {
+  const abs = Math.abs(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${num < 0 ? "-" : ""}${sym}${abs} ${curr}`;
+}
+function fmtPlainAmount(num) {
+  const abs = Math.abs(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${num < 0 ? "-" : ""}${activeRegion.symbol}${abs}`;
+}
+function statusPill(status) {
+  const map = { Completed: "st-completed", Pending: "st-pending", Failed: "st-failed", Reversed: "st-reversed" };
+  return `<span class="status-pill ${map[status] || "st-completed"}">${status}</span>`;
+}
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+// Populate countries dropdown
+const countrySelect = document.getElementById("countrySelect");
+Object.keys(countryProfiles).forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c;
+  opt.textContent = c;
+  countrySelect.appendChild(opt);
+});
+
+// NAVIGATION
+function hideAllPages() {
+  document.getElementById("homePage").classList.add("hidden");
+  document.getElementById("registerPage").classList.add("hidden");
+  document.getElementById("dashboardPage").classList.add("hidden");
+}
+function showRegister() { hideAllPages(); document.getElementById("registerPage").classList.remove("hidden"); window.scrollTo(0, 0); }
+function showHome() { hideAllPages(); document.getElementById("homePage").classList.remove("hidden"); window.scrollTo(0, 0); }
+function showDashboard() { hideAllPages(); document.getElementById("dashboardPage").classList.remove("hidden"); initDashboard(); window.scrollTo(0, 0); }
+
+function openLogin() {
+  document.getElementById("loginError").style.display = "none";
+  document.getElementById("loginModal").style.display = "flex";
+}
+function closeLogin(e) {
+  if (!e || e.target.id === "loginModal") {
+    document.getElementById("loginModal").style.display = "none";
+  }
+}
+
+// ==================== REAL SUPABASE EMAIL OTP REGISTRATION ====================
+async function handleRegister(event) {
+  event.preventDefault();
+  const firstName = document.getElementById("regFirstName").value.trim();
+  const lastName = document.getElementById("regLastName").value.trim();
+  const email = document.getElementById("regEmail").value.trim().toLowerCase();
+  const phone = document.getElementById("regPhone").value.trim();
+  const country = document.getElementById("countrySelect").value;
+  const password = document.getElementById("regPass").value;
+  const confirmPassword = document.getElementById("regConfirmPassword").value;
+  const passError = document.getElementById("passError");
+  const statusMsg = document.getElementById("verifyStatusMsg");
+  const btn = document.getElementById("sendVerifyCodeBtn");
+
+  if (password !== confirmPassword) {
+    passError.style.display = "block";
+    return;
+  }
+  passError.style.display = "none";
+
+  btn.disabled = true;
+  btn.textContent = "Sending verification email...";
+
+  try {
+    const fullName = `${firstName} ${lastName}`.trim();
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          first_name: firstName,
+          last_name: lastName,
+          phone,
+          country
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    pendingRegistrationEmail = email;
+    document.getElementById("verifyTargetEmail").textContent = email;
+    document.getElementById("emailCodeInput").value = "";
+    document.getElementById("codeError").style.display = "none";
+    document.getElementById("emailVerificationSection").classList.remove("hidden");
+    document.getElementById("emailVerificationSection").scrollIntoView({ behavior: "smooth", block: "center" });
+    statusMsg.style.color = "#0a1f44";
+    statusMsg.textContent = "A real 6-digit verification code has been sent to your email. Check your inbox and spam folder.";
+  } catch (err) {
+    alert("Registration error: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Send Email Verification Code";
+  }
+}
+
+async function confirmEmailVerification() {
+  const token = document.getElementById("emailCodeInput").value.trim();
+  const codeError = document.getElementById("codeError");
+  const statusMsg = document.getElementById("verifyStatusMsg");
+  const btn = document.getElementById("verifyEmailCodeBtn");
+
+  if (!pendingRegistrationEmail || !/^\d{6}$/.test(token)) {
+    codeError.textContent = "Please enter the 6-digit verification code from your email.";
+    codeError.style.display = "block";
+    return;
+  }
+
+  codeError.style.display = "none";
+  btn.disabled = true;
+  btn.textContent = "Verifying...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.verifyOtp({
+      email: pendingRegistrationEmail,
+      token,
+      type: "signup"
+    });
+    if (error) throw error;
+
+    const fullName = data.user?.user_metadata?.full_name || "Client";
+    applyUserToUI(fullName, pendingRegistrationEmail);
+    document.getElementById("loginEmail").value = pendingRegistrationEmail;
+
+    statusMsg.style.color = "#16a34a";
+    statusMsg.textContent = "Email verified! Your Supabase account is active.";
+    alert("Your email has been verified and your account has been created. You can now log in.");
+
+    pendingRegistrationEmail = null;
+    document.getElementById("emailVerificationSection").classList.add("hidden");
+    document.getElementById("registerForm").reset();
+    showHome();
+  } catch (err) {
+    codeError.textContent = err.message;
+    codeError.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Verify Code";
+  }
+}
+
+async function resendEmailVerificationCode() {
+  if (!pendingRegistrationEmail) return;
+  const btn = document.getElementById("resendVerifyCodeBtn");
+  const statusMsg = document.getElementById("verifyStatusMsg");
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  try {
+    const { error } = await supabaseClient.auth.resend({
+      type: "signup",
+      email: pendingRegistrationEmail
+    });
+    if (error) throw error;
+    statusMsg.style.color = "#0a1f44";
+    statusMsg.textContent = "A new verification code has been sent to your email.";
+  } catch (err) {
+    statusMsg.style.color = "#dc2626";
+    statusMsg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Resend Code";
+  }
+}
+
+document.getElementById("verifyEmailCodeBtn")?.addEventListener("click", confirmEmailVerification);
+document.getElementById("resendVerifyCodeBtn")?.addEventListener("click", resendEmailVerificationCode);
+
+// ==================== REAL SUPABASE LOGIN / LOGOUT ====================
+async function handleLogin(event) {
+  event.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPass").value;
+  const loginError = document.getElementById("loginError");
+  const btn = document.getElementById("loginSubmitBtn");
+
+  loginError.style.display = "none";
+  btn.disabled = true;
+  btn.textContent = "Signing in...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+
+    const fullName = data.user?.user_metadata?.full_name || email.split("@")[0];
+    applyUserToUI(fullName, email);
+    closeLogin();
+
+    const loader = document.getElementById("loginLoadingScreen");
+    loader.classList.remove("hidden");
+    setTimeout(() => {
+      loader.classList.add("hidden");
+      showDashboard();
+      haCheckAdminButton();
+    }, 3000);
+  } catch (err) {
+    loginError.textContent = err.message;
+    loginError.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Login";
+  }
+}
+
+async function handleLogout() {
+  await supabaseClient.auth.signOut();
+  showHome();
+}
+
+function applyUserToUI(fullName, email) {
+  const initials = fullName.split(" ").filter(Boolean).map(n => n[0]).join("").slice(0, 2).toUpperCase() || "HC";
+  document.getElementById("profName").value = fullName;
+  document.getElementById("profEmail").value = email;
+  document.getElementById("headerUserName").textContent = fullName;
+  document.getElementById("welcomeName").textContent = fullName;
+  document.getElementById("headerAvatarFallback").textContent = initials;
+  document.getElementById("rcpSender").textContent = `${fullName} (.... 4829)`;
+  if (!document.getElementById("profilePreviewAvatar").querySelector("img")) {
+    document.getElementById("profilePreviewAvatar").textContent = initials;
+  }
+}
+
+// ==================== DASHBOARD LOGIC ====================
+function initDashboard() {
+  applyRegionDisplay();
+  renderOverviewAccountTabs();
+  updateOverviewCards();
+  renderAccountsTab();
+  populateTransferAccounts();
+  renderTransactionsTable(1);
+}
+
+function applyRegionDisplay() {
+  accountsData.forEach(acc => { acc.currency = activeRegion.currency; });
+  document.getElementById("regionBadge").textContent = `${activeRegion.lang} / ${activeRegion.currency} (${activeRegion.symbol.trim()} ${activeRegion.country})`;
+  document.getElementById("welcomeSubtitle").textContent = `Global financial summary • Language: ${activeRegion.lang} • Currency: ${activeRegion.currency} • Country: ${activeRegion.country}`;
+}
+
+function renderOverviewAccountTabs() {
+  const wrap = document.getElementById("overviewAccountTabs");
+  wrap.innerHTML = accountsData.map((acc, idx) => `
+    <button class="acc-tab ${idx === activeAccountIndex ? "active" : ""}" onclick="selectActiveAccount(${idx})">
+      ${acc.type} (${acc.maskedNumber.slice(-4)})
+    </button>
+  `).join("");
+}
+
+function selectActiveAccount(idx) {
+  activeAccountIndex = idx;
+  renderOverviewAccountTabs();
+  updateOverviewCards();
+}
+
+function updateOverviewCards() {
+  const acc = accountsData[activeAccountIndex];
+  document.getElementById("ovAccType").textContent = acc.type.toUpperCase();
+  document.getElementById("ovMaskedNum").textContent = acc.maskedNumber;
+  document.getElementById("ovStatus").textContent = acc.status.toUpperCase();
+  document.getElementById("ovCurrentBal").textContent = fmtPlainAmount(acc.currentBalance);
+  document.getElementById("ovAvailBal").textContent = fmtPlainAmount(acc.availableBalance);
+  document.querySelectorAll(".ovCurrency").forEach(el => el.textContent = activeRegion.currency);
+
+  let totalDeposits = 0, totalWithdrawals = 0, totalTransfers = 0, totalPending = 0, pendingCount = 0;
+  transactionsData.forEach(tx => {
+    const absAmt = Math.abs(tx.amount);
+    if (tx.status === "Pending") { totalPending += absAmt; pendingCount += 1; }
+    if (tx.status !== "Failed" && tx.status !== "Reversed") {
+      if (tx.type === "Deposit") totalDeposits += absAmt;
+      else if (tx.type === "Withdrawal") totalWithdrawals += absAmt;
+      else if (tx.type === "Transfer") totalTransfers += absAmt;
+    }
+  });
+
+  document.getElementById("kpiDeposits").textContent = fmtPlainAmount(totalDeposits);
+  document.getElementById("kpiWithdrawals").textContent = fmtPlainAmount(totalWithdrawals);
+  document.getElementById("kpiTransfers").textContent = fmtPlainAmount(totalTransfers);
+  document.getElementById("kpiPending").textContent = fmtPlainAmount(totalPending);
+  document.getElementById("kpiPendingCount").textContent = `${pendingCount} ${pendingCount === 1 ? "item" : "items"} clearing`;
+  document.getElementById("ovPendingNote").textContent = `${fmtPlainAmount(totalPending)} held in pending items`;
+
+  const recent = transactionsData.slice(0, 5);
+  document.getElementById("overviewTxBody").innerHTML = recent.length
+    ? recent.map(tx => `
+      <tr>
+        <td><strong>${safeText(tx.id)}</strong></td>
+        <td>${safeText(tx.date)}</td>
+        <td>${safeText(tx.desc)}</td>
+        <td>${safeText(tx.type)}</td>
+        <td>${statusPill(tx.status)}</td>
+        <td style="font-weight:600;color:${tx.amount >= 0 ? "var(--success)" : "var(--danger)"}">${fmtMoney(tx.amount, tx.currency)}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No transactions recorded yet.</td></tr>`;
+}
+
+function renderAccountsTab() {
+  const grid = document.getElementById("accountsListGrid");
+  grid.innerHTML = accountsData.map(acc => `
+    <div class="acc-detail-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h4>${acc.type}</h4><span class="status-pill st-completed">${acc.status}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px">ID: ${acc.id} • No: ${acc.maskedNumber}</div>
+      <div style="margin-bottom:8px">
+        <span style="font-size:12px;color:var(--muted)">Current Balance</span>
+        <div style="font-size:24px;font-weight:700;color:var(--navy)">${fmtPlainAmount(acc.currentBalance)} <span style="font-size:13px">${activeRegion.currency}</span></div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Available Balance: <strong>${fmtPlainAmount(acc.availableBalance)}</strong></div>
+      <button class="btn-outline" style="width:100%" onclick="viewAccountLedger('${acc.id}','${acc.type}')">View Account History</button>
+    </div>`).join("");
+  viewAccountLedger(accountsData[0].id, accountsData[0].type);
+}
+
+function viewAccountLedger(accId, accType) {
+  document.getElementById("selectedAccountHistoryTitle").textContent = `${accType} (${accId}) Transaction History`;
+  const list = transactionsData.filter(t => t.accountId === accId);
+  document.getElementById("accountSpecificTxBody").innerHTML = list.length
+    ? list.map(tx => `
+      <tr>
+        <td><strong>${safeText(tx.id)}</strong></td><td>${safeText(tx.date)}</td><td>${safeText(tx.type)}</td>
+        <td>${safeText(tx.desc)}</td><td>${statusPill(tx.status)}</td>
+        <td style="font-weight:600;color:${tx.amount >= 0 ? "var(--success)" : "var(--danger)"}">${fmtMoney(tx.amount, tx.currency)}</td>
+        <td>${fmtPlainAmount(tx.balanceAfter)}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">No transactions recorded for this account yet.</td></tr>`;
+}
+
+function populateTransferAccounts() {
+  const sel = document.getElementById("tfFromAccount");
+  sel.innerHTML = accountsData.map((acc, i) => `<option value="${i}">${acc.type} (${acc.maskedNumber}) - Avail: ${fmtPlainAmount(acc.availableBalance)}</option>`).join("");
+}
+
+function previewTransfer(e) {
+  e.preventDefault();
+  const accIdx = parseInt(document.getElementById("tfFromAccount").value, 10);
+  const acc = accountsData[accIdx];
+  const recipient = document.getElementById("tfRecipient").value.trim();
+  const recipAcc = document.getElementById("tfRecipAcc").value.trim();
+  const bank = document.getElementById("tfBank").value.trim();
+  const amount = parseFloat(document.getElementById("tfAmount").value);
+  const currency = document.getElementById("tfCurrency").value;
+  const desc = document.getElementById("tfDesc").value.trim();
+  if (amount > acc.availableBalance) {
+    alert("Insufficient available balance in the selected account.");
+    return;
+  }
+  pendingTransferPayload = { accIdx, recipient, recipAcc, bank, amount, currency, desc };
+  openFullScreenAction("confirmTransfer");
+}
+
+function executeTransfer() {
+  if (!pendingTransferPayload) return;
+  const { accIdx, recipient, recipAcc, bank, amount, currency, desc } = pendingTransferPayload;
+  const acc = accountsData[accIdx];
+  acc.currentBalance -= amount;
+  acc.availableBalance -= amount;
+  const txnId = "TXN-" + Math.floor(100000 + Math.random() * 900000);
+  const nowStr = new Date().toISOString().split("T")[0];
+  const senderName = document.getElementById("profName").value;
+
+  transactionsData.unshift({
+    id: txnId, accountId: acc.id, date: nowStr, type: "Transfer", desc, party: recipient,
+    amount: -amount, currency, status: "Completed", balanceAfter: acc.currentBalance
+  });
+
+  document.getElementById("rcpDate").textContent = new Date().toLocaleString();
+  document.getElementById("rcpId").textContent = txnId;
+  document.getElementById("rcpStatus").className = "status-pill st-completed";
+  document.getElementById("rcpStatus").textContent = "Completed";
+  document.getElementById("rcpSender").textContent = `${senderName} (${acc.maskedNumber})`;
+  document.getElementById("rcpRecipient").textContent = recipient;
+  document.getElementById("rcpRecipAcc").textContent = `.... ${recipAcc.slice(-4)} (${bank})`;
+  document.getElementById("rcpDesc").textContent = desc;
+  document.getElementById("rcpAmount").textContent = `${activeRegion.symbol}${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${currency}`;
+
+  pendingTransferPayload = null;
+  initDashboard();
+  switchDashTab("transfers");
+  alert(`Transfer ${txnId} completed successfully!`);
+}
+
+let currentTxPage = 1;
+const txPerPage = 5;
+function getFilteredTransactions() {
+  const q = document.getElementById("filterSearch").value.toLowerCase();
+  const type = document.getElementById("filterType").value;
+  const status = document.getElementById("filterStatus").value;
+  const from = document.getElementById("filterDateFrom").value;
+  const to = document.getElementById("filterDateTo").value;
+  return transactionsData.filter(tx => {
+    const matchQ = !q || tx.id.toLowerCase().includes(q) || tx.desc.toLowerCase().includes(q) || tx.party.toLowerCase().includes(q);
+    return matchQ && (type === "ALL" || tx.type === type) && (status === "ALL" || tx.status === status) && (!from || tx.date >= from) && (!to || tx.date <= to);
+  });
+}
+
+function renderTransactionsTable(page = 1) {
+  currentTxPage = page;
+  const filtered = getFilteredTransactions();
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / txPerPage));
+  if (currentTxPage > totalPages) currentTxPage = totalPages;
+  const start = (currentTxPage - 1) * txPerPage;
+  const slice = filtered.slice(start, start + txPerPage);
+
+  document.getElementById("fullTxTableBody").innerHTML = slice.length
+    ? slice.map(tx => `
+      <tr>
+        <td><strong>${safeText(tx.id)}</strong></td><td>${safeText(tx.date)}</td><td>${safeText(tx.type)}</td>
+        <td>${safeText(tx.desc)}</td><td>${safeText(tx.party)}</td>
+        <td style="font-weight:600;color:${tx.amount >= 0 ? "var(--success)" : "var(--danger)"}">${fmtMoney(tx.amount, tx.currency)}</td>
+        <td>${statusPill(tx.status)}</td><td>${fmtPlainAmount(tx.balanceAfter)}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No transactions recorded yet.</td></tr>`;
+
+  document.getElementById("txPaginationInfo").textContent = total ? `Showing ${start + 1}-${Math.min(start + txPerPage, total)} of ${total}` : "0 results";
+  let btns = "";
+  for (let p = 1; p <= totalPages; p++) {
+    btns += `<button class="page-btn ${p === currentTxPage ? "active" : ""}" onclick="renderTransactionsTable(${p})">${p}</button>`;
+  }
+  document.getElementById("txPaginationBtns").innerHTML = btns;
+}
+
+function exportTransactionsCSV() {
+  const rows = [["Transaction ID","Date","Type","Description","Sender/Recipient","Amount","Currency","Status","Balance After"]];
+  getFilteredTransactions().forEach(tx => rows.push([tx.id, tx.date, tx.type, `"${tx.desc}"`, `"${tx.party}"`, tx.amount.toFixed(2), tx.currency, tx.status, tx.balanceAfter.toFixed(2)]));
+  const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "HAVENCORE_FINANCE_Transactions.csv";
+  a.click();
+}
+
+function hideAllDashboardViews() {
+  ["overview","accounts","transfers","transactions","profile"].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.add("hidden");
+    document.getElementById(`nav-${t}`).classList.remove("active");
+  });
+  document.getElementById("nav-support").classList.remove("active");
+  document.getElementById("fullScreenActionView").classList.add("hidden");
+}
+
+function switchDashTab(tabName) {
+  hideAllDashboardViews();
+  document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+  document.getElementById(`nav-${tabName}`).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function openFullScreenAction(type) {
+  hideAllDashboardViews();
+  const fsView = document.getElementById("fullScreenActionView");
+  const title = document.getElementById("fsActionTitle");
+  const subtitle = document.getElementById("fsActionSubtitle");
+  const body = document.getElementById("fsActionBody");
+  fsView.classList.remove("hidden");
+
+  if (type === "deposit") {
+    title.textContent = "Deposit Funds";
+    subtitle.textContent = "Choose Via Bank Transfer or Via Bitcoin.";
+    body.innerHTML = `<div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="modeBankBtn" onclick="switchDepositMode('bank')">Via Bank Transfer</button>
+      <button type="button" class="mode-tab" id="modeBtcBtn" onclick="switchDepositMode('btc')">Via Bitcoin</button>
+    </div><div id="depositModeContainer" style="max-width:540px"></div>`;
+    switchDepositMode("bank");
+  } else if (type === "bills") {
+    title.textContent = "Pay Bills";
+    subtitle.textContent = "Settle utility, tax, insurance, or telecom invoices.";
+    body.innerHTML = `<form style="max-width:540px" onsubmit="handleQuickCash(event,'withdraw')">
+      <div class="form-group"><label>Biller Category</label><select id="qcSource"><option>Electricity & Utilities</option><option>Corporate Tax Authority</option><option>Telecom & Fiber Internet</option><option>Insurance Premium</option></select></div>
+      <div class="form-group"><label>Pay From</label><select id="qcAcc">${accountsData.map((a,i)=>`<option value="${i}">${a.type} (${a.maskedNumber})</option>`).join("")}</select></div>
+      <div class="form-group"><label>Bill Amount (${activeRegion.currency})</label><input type="number" id="qcAmt" min="0.01" step="0.01" required></div>
+      <button type="submit" class="btn-submit">Pay Bill Now</button></form>`;
+  } else if (type === "loan") {
+    title.textContent = "Apply for Credit / Loan";
+    subtitle.textContent = "Submit a credit facility request.";
+    body.innerHTML = `<form style="max-width:540px" onsubmit="event.preventDefault();alert('Loan application submitted for underwriting review.');switchDashTab('overview');">
+      <div class="form-group"><label>Loan Facility</label><select><option>Personal Credit Line</option><option>Business Expansion Loan</option><option>Commercial Real Estate Mortgage</option></select></div>
+      <div class="form-group"><label>Requested Amount (${activeRegion.currency})</label><input type="number" min="1000" placeholder="50000" required></div>
+      <div class="form-group"><label>Repayment Term</label><select><option>12 Months (5.4% APR)</option><option>24 Months (5.9% APR)</option><option>60 Months (6.5% APR)</option></select></div>
+      <button type="submit" class="btn-submit">Submit Loan Application</button></form>`;
+  } else if (type === "region") {
+    title.textContent = "Language & Region";
+    subtitle.textContent = "Switch the active language and currency.";
+    const opts = Object.keys(countryProfiles).map(c => {
+      const p = countryProfiles[c];
+      return `<option value="${c}" ${c === activeRegion.country ? "selected" : ""}>${c} - ${p.lang}/${p.currency}</option>`;
+    }).join("");
+    body.innerHTML = `<form style="max-width:540px" onsubmit="saveRegion(event)">
+      <div class="form-group"><label>Select Country</label><select id="regCountry">${opts}</select></div>
+      <button type="submit" class="btn-submit">Apply Language & Region</button></form>`;
+  } else if (type === "cards") {
+    title.textContent = "Card Center";
+    subtitle.textContent = "Apply for a Virtual or Physical card.";
+    renderCardCenterView(body);
+  } else if (type === "support") {
+    document.getElementById("nav-support").classList.add("active");
+    title.textContent = "HAVENCORE FINANCE Client Support";
+    subtitle.textContent = "Full-screen live support desk.";
+    body.innerHTML = `<div class="support-fullscreen-box">
+      <div id="fsChatBox" class="support-fs-messages"></div>
+      <div class="support-fs-input">
+        <input id="fsChatInput" type="text" placeholder="Type your message to support..." onkeypress="if(event.key==='Enter') sendFsMsg()">
+        <button type="button" onclick="sendFsMsg()">Send Message</button>
+      </div></div>`;
+    renderFsSupportMessages();
+  } else if (type === "confirmTransfer" && pendingTransferPayload) {
+    const p = pendingTransferPayload;
+    const acc = accountsData[p.accIdx];
+    title.textContent = "Confirm Money Transfer";
+    subtitle.textContent = "Review and authorize your transfer.";
+    body.innerHTML = `<div style="max-width:540px">
+      <div class="receipt-box" style="margin-bottom:18px">
+        <div class="receipt-row"><span>From:</span><strong>${acc.type} (${acc.maskedNumber})</strong></div>
+        <div class="receipt-row"><span>Recipient:</span><strong>${safeText(p.recipient)}</strong></div>
+        <div class="receipt-row"><span>Account:</span><span>${safeText(p.recipAcc)}</span></div>
+        <div class="receipt-row"><span>Bank:</span><span>${safeText(p.bank)}</span></div>
+        <div class="receipt-row"><span>Reference:</span><span>${safeText(p.desc)}</span></div>
+        <div class="receipt-row" style="border:none;font-size:17px;padding-top:12px"><span>Amount:</span><strong>${activeRegion.symbol}${p.amount.toFixed(2)} ${p.currency}</strong></div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="btn-outline" style="flex:1" onclick="pendingTransferPayload=null;switchDashTab('transfers');">Cancel</button>
+        <button class="btn-primary" style="flex:1" onclick="executeTransfer()">Authorize & Send</button>
+      </div></div>`;
+  }
+  window.scrollTo(0, 0);
+}
+
+function switchDepositMode(mode) {
+  const bankBtn = document.getElementById("modeBankBtn");
+  const btcBtn = document.getElementById("modeBtcBtn");
+  const container = document.getElementById("depositModeContainer");
+  if (!container) return;
+  if (mode === "bank") {
+    bankBtn.classList.add("active"); btcBtn.classList.remove("active");
+    container.innerHTML = `<form onsubmit="handleQuickCash(event,'deposit')">
+      <p class="fee-note">Bank transfer instructions and receiving bank details must come from your licensed bank/payment provider.</p>
+      <div class="form-group"><label>Destination Account</label><select id="qcAcc">${accountsData.map((a,i)=>`<option value="${i}">${a.type} (${a.maskedNumber})</option>`).join("")}</select></div>
+      <div class="form-group"><label>Bank / Transfer Reference</label><input type="text" id="qcSource" value="Via Bank Transfer" required></div>
+      <div class="form-group"><label>Deposit Amount (${activeRegion.currency})</label><input type="number" id="qcAmt" min="0.01" step="0.01" required></div>
+      <button type="submit" class="btn-submit">Record Pending Deposit</button></form>`;
+  } else {
+    btcBtn.classList.add("active"); bankBtn.classList.remove("active");
+    container.innerHTML = `<div class="crypto-box">
+      <div style="font-size:12.5px;color:var(--muted)">Scan QR Code or Copy Bitcoin (BTC) Wallet Address</div>
+      <img class="crypto-qr" src="${BTC_QR_URL}" alt="Bitcoin Wallet QR Code">
+      <div class="crypto-addr">${BTC_WALLET_ADDRESS}</div>
+      <button type="button" class="btn-outline" onclick="navigator.clipboard?.writeText('${BTC_WALLET_ADDRESS}');alert('BTC wallet address copied.')">Copy BTC Address</button>
+    </div>`;
+  }
+}
+
+function handleQuickCash(e, mode) {
+  e.preventDefault();
+  const idx = parseInt(document.getElementById("qcAcc").value, 10);
+  const amt = parseFloat(document.getElementById("qcAmt").value);
+  const source = document.getElementById("qcSource").value;
+  const acc = accountsData[idx];
+  if (mode === "withdraw" && amt > acc.availableBalance) {
+    alert("Insufficient available balance.");
+    return;
+  }
+  if (mode === "deposit") {
+    transactionsData.unshift({
+      id: "DEP-" + Date.now(), accountId: acc.id, date: new Date().toISOString().split("T")[0],
+      type: "Deposit", desc: source, party: "Awaiting confirmation", amount: amt,
+      currency: activeRegion.currency, status: "Pending", balanceAfter: acc.currentBalance
+    });
+    initDashboard();
+    switchDashTab("transactions");
+    alert("Deposit request recorded as PENDING until confirmed by your payment provider.");
+  } else {
+    acc.currentBalance -= amt;
+    acc.availableBalance -= amt;
+    transactionsData.unshift({
+      id: "TXN-" + Math.floor(100000 + Math.random() * 900000), accountId: acc.id,
+      date: new Date().toISOString().split("T")[0], type: "Withdrawal", desc: source, party: source,
+      amount: -amt, currency: activeRegion.currency, status: "Completed", balanceAfter: acc.currentBalance
+    });
+    initDashboard();
+    switchDashTab("overview");
+    alert(`Bill payment of ${fmtMoney(amt)} recorded.`);
+  }
+}
+
+function renderCardCenterView(container) {
+  const holderName = (document.getElementById("profName")?.value || "CLIENT").toUpperCase();
+  const activeCard = issuedCards[selectedCardIndex] || null;
+  const issuedHtml = activeCard ? `
+    <div class="virtual-card ${activeCard.format === "Physical" ? "physical-theme" : ""} ${activeCard.frozen ? "frozen" : ""}">
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span>HAVENCORE ${safeText(activeCard.format.toUpperCase())} CARD</span><span>${activeCard.frozen ? "FROZEN" : "ACTIVE"}</span></div>
+      <div style="font-size:22px;letter-spacing:2px;margin:22px 0">.... .... .... ${safeText(activeCard.last4)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span>${safeText(activeCard.holder)}</span><span>EXP ${safeText(activeCard.exp)}</span></div>
+    </div>
+    <button class="btn-outline" onclick="toggleIssuedCardFreeze(${selectedCardIndex})">${activeCard.frozen ? "Unfreeze Card" : "Freeze Card"}</button>
+  ` : "";
+
+  container.innerHTML = `${issuedHtml}
+    <div style="max-width:620px;border-top:1px solid var(--border);padding-top:20px;margin-top:16px">
+      <h3 style="color:var(--navy);font-size:17px;margin-bottom:14px">Apply for a Card</h3>
+      <form onsubmit="submitCardApplication(event)">
+        <div class="form-group"><label>Card Format</label><select id="cardFormatSelect" onchange="togglePhysicalDeliveryFields()" required><option value="Virtual">Virtual Card ($40.00 fee)</option><option value="Physical">Physical Card (delivery fee depends on location)</option></select></div>
+        <div class="fee-note" id="cardFeePreview">Virtual card fee: <strong>$40.00 USD</strong>.</div>
+        <div class="form-group"><label>Linked Account</label><select id="cardLinkedAcc">${accountsData.map((a,i)=>`<option value="${i}">${a.type} (${a.maskedNumber})</option>`).join("")}</select></div>
+        <div class="form-group"><label>Cardholder Name</label><input type="text" id="cardHolderInput" value="${safeText(holderName)}" required></div>
+        <div id="physicalDeliverySection" class="hidden" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px">
+          <div class="form-group"><label>Recipient Name</label><input type="text" id="deliveryRecipientInput"></div>
+          <div class="delivery-grid">
+            <div class="form-group"><label>Country</label><input type="text" id="deliveryCountryInput"></div>
+            <div class="form-group"><label>State / Province</label><input type="text" id="deliveryStateInput"></div>
+          </div>
+          <div class="form-group"><label>Street Address</label><input type="text" id="deliveryStreetInput"></div>
+        </div>
+        <button type="submit" class="btn-submit">Submit Card Application</button>
+      </form>
+    </div>`;
+  togglePhysicalDeliveryFields();
+}
+
+function togglePhysicalDeliveryFields() {
+  const physical = document.getElementById("cardFormatSelect")?.value === "Physical";
+  const section = document.getElementById("physicalDeliverySection");
+  const fee = document.getElementById("cardFeePreview");
+  if (!section) return;
+  section.classList.toggle("hidden", !physical);
+  if (fee) fee.innerHTML = physical ? "Physical card delivery fee depends on your delivery location." : "Virtual card fee: <strong>$40.00 USD</strong>.";
+}
+
+function submitCardApplication(e) {
+  e.preventDefault();
+  const format = document.getElementById("cardFormatSelect").value;
+  const accountIndex = parseInt(document.getElementById("cardLinkedAcc").value, 10);
+  const holder = document.getElementById("cardHolderInput").value.trim().toUpperCase();
+  const last4 = String(Math.floor(1000 + Math.random() * 9000));
+  issuedCards.unshift({ format, accountId: accountsData[accountIndex].id, holder, last4, exp: "09/29", frozen: false });
+  selectedCardIndex = 0;
+  openFullScreenAction("cards");
+  alert(`${format} card application recorded.`);
+}
+
+function toggleIssuedCardFreeze(idx) {
+  if (!issuedCards[idx]) return;
+  issuedCards[idx].frozen = !issuedCards[idx].frozen;
+  openFullScreenAction("cards");
+}
+
+function renderFsSupportMessages() {
+  const box = document.getElementById("fsChatBox");
+  if (!box) return;
+  box.innerHTML = supportMessages.map(m => `<div class="${m.sender === "user" ? "msg-user" : "msg-bot"}">${safeText(m.text)}</div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+function sendFsMsg() {
+  const input = document.getElementById("fsChatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  supportMessages.push({ sender: "user", text });
+  input.value = "";
+  renderFsSupportMessages();
+  setTimeout(() => {
+    supportMessages.push({ sender: "bot", text: "Thank you for contacting HAVENCORE FINANCE Support. A specialist will respond shortly." });
+    renderFsSupportMessages();
+  }, 450);
+}
+
+function saveRegion(e) {
+  e.preventDefault();
+  const country = document.getElementById("regCountry").value;
+  const prof = countryProfiles[country];
+  if (!prof) return;
+  activeRegion = { country, lang: prof.lang, currency: prof.currency, symbol: prof.symbol };
+  initDashboard();
+  switchDashTab("overview");
+}
+
+function saveProfile(e) {
+  e.preventDefault();
+  const name = document.getElementById("profName").value.trim();
+  const email = document.getElementById("profEmail").value.trim();
+  applyUserToUI(name, email);
+  alert("Profile details updated successfully.");
+}
+
+function updateProfilePicture(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById("profilePreviewAvatar").innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+    const img = document.getElementById("headerAvatarImg");
+    img.src = ev.target.result;
+    img.classList.remove("hidden");
+    document.getElementById("headerAvatarFallback").classList.add("hidden");
+  };
+  reader.readAsDataURL(file);
+}
+
+async function updatePassword(e) {
+  e.preventDefault();
+  const newPassword = document.getElementById("newSecPass").value;
+  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+  if (error) alert("Password update failed: " + error.message);
+  else { e.target.reset(); alert("Your password has been updated."); }
+}
+
+function toggleNotifs() { document.getElementById("notifDropdown").classList.toggle("active"); }
+function markAllRead() {
+  document.getElementById("notifCount").style.display = "none";
+  document.getElementById("notifList").innerHTML = '<div class="notif-item" style="color:var(--muted);text-align:center">No unread notifications</div>';
+}
+
+// ==================== ADMIN DASHBOARD (USES supabaseClient) ====================
+async function haIsAdmin() {
+  const { data, error } = await supabaseClient.auth.getUser();
+  if (error || !data.user || data.user.app_metadata?.role !== "admin") {
+    throw new Error("Access denied. An authorized administrator must sign in.");
+  }
+  return data.user;
+}
+
+async function openAdminDashboard() {
+  const panel = document.getElementById("havenAdmin");
+  const status = document.getElementById("haStatus");
+  panel.classList.remove("ha-hidden");
+  status.textContent = "Verifying administrator...";
+  try {
+    await haIsAdmin();
+    await haLoad();
+  } catch (err) {
+    status.textContent = err.message;
+    alert(err.message);
+    panel.classList.add("ha-hidden");
+  }
+}
+
+async function haLoad() {
+  const status = document.getElementById("haStatus");
+  status.textContent = "Loading records...";
+  try {
+    await haIsAdmin();
+    const [customers, accounts, transactions, audit] = await Promise.all([
+      supabaseClient.from("profiles").select("*"),
+      supabaseClient.from("accounts").select("*"),
+      supabaseClient.from("transactions").select("*").order("created_at", { ascending: false }).limit(30),
+      supabaseClient.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(30)
+    ]);
+    for (const r of [customers, accounts, transactions, audit]) { if (r.error) throw r.error; }
+
+    document.getElementById("haCustomerCount").textContent = customers.data.length;
+    document.getElementById("haAccountCount").textContent = accounts.data.length;
+    document.getElementById("haTransactionCount").textContent = transactions.data.length;
+    document.getElementById("haAccounts").innerHTML = accounts.data.map(a => `<tr><td>${safeText(a.user_id)}</td><td>${safeText(a.id)}</td><td>${safeText(a.currency)}</td><td>${safeText(a.balance)}</td></tr>`).join("") || '<tr><td colspan="4">No accounts found</td></tr>';
+    document.getElementById("haTransactions").innerHTML = transactions.data.map(t => `<tr><td>${safeText(t.id)}</td><td>${safeText(t.type)}</td><td>${safeText(t.amount)}</td><td>${safeText(t.status)}</td><td>${safeText(t.created_at)}</td></tr>`).join("") || '<tr><td colspan="5">No transactions found</td></tr>';
+    document.getElementById("haAudit").innerHTML = audit.data.map(a => `<tr><td>${safeText(a.action)}</td><td>${safeText(a.amount)}</td><td>${safeText(a.reason)}</td><td>${safeText(a.created_at)}</td></tr>`).join("") || '<tr><td colspan="4">No audit records found</td></tr>';
+    status.textContent = "Administrator verified. Records loaded.";
+  } catch (err) {
+    status.textContent = "Error: " + err.message;
+  }
+}
+
+async function haAdjust() {
+  const message = document.getElementById("haAdjustmentMessage");
+  message.textContent = "";
+  try {
+    await haIsAdmin();
+    const accountId = document.getElementById("haTargetAccount").value.trim();
+    const action = document.getElementById("haAdjustmentType").value;
+    const amount = Number(document.getElementById("haAdjustmentAmount").value);
+    const reason = document.getElementById("haAdjustmentReason").value.trim();
+    if (!accountId || !reason || !Number.isFinite(amount) || amount <= 0) {
+      throw new Error("Enter an account ID, valid amount and reason.");
+    }
+    if (!confirm(`Confirm ${action} of ${amount} to account ${accountId}?`)) return;
+    message.textContent = "Processing adjustment...";
+    const { error } = await supabaseClient.rpc("admin_adjust_account", {
+      p_account_id: accountId, p_action: action, p_amount: amount, p_reason: reason
+    });
+    if (error) throw error;
+    message.textContent = "Adjustment successfully recorded.";
+    document.getElementById("haAdjustmentAmount").value = "";
+    document.getElementById("haAdjustmentReason").value = "";
+    await haLoad();
+  } catch (err) {
+    message.textContent = "Adjustment failed: " + err.message;
+  }
+}
+
+function haClose() { document.getElementById("havenAdmin").classList.add("ha-hidden"); }
+
+async function haCheckAdminButton() {
+  try {
+    const { data } = await supabaseClient.auth.getUser();
+    const btn = document.getElementById("havenAdminOpenButton");
+    if (btn) btn.classList.toggle("hidden", !data.user || data.user.app_metadata?.role !== "admin");
+  } catch (_) {}
+}
+
+supabaseClient.auth.onAuthStateChange(() => setTimeout(haCheckAdminButton, 0));
+initDashboard();
+</script>
+</body>
+</html>
