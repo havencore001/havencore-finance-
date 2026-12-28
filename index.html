@@ -2412,45 +2412,7 @@ if (typeof supabase !== 'undefined') {
         if (!sessionData?.session && token) {
           const { error: otpError } = await supabaseClient.auth.verifyOtp({
             email,
-            token,
-            type: "email",
-          });
-          if (otpError) {
-            alert(otpError.message || "Could not verify email code.");
-            return;
-          }
-        }
-
-        const { error: updateError } = await supabaseClient.auth.updateUser({
-          email,
-          password,
-        });
-
-        if (updateError) {
-          // Fallback to signUp if no active session exists yet
-          const { error: signUpError } = await supabaseClient.auth.signUp({
-            email,
-            password,
-          });
-          if (signUpError) {
-            alert(signUpError.message || "Registration failed.");
-            return;
-          }
-        }
-
-        openDashboardDirect();
-      } catch (err) {
-        alert(err?.message || "Something went wrong during registration.");
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = originalText;
-        }
-      }
-    });
-  })();
-    </script>
-
+<script> 
 <script>
 /* HAVENCORE FINANCE - CUSTOMER REGISTRATION */
 
