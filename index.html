@@ -323,10 +323,6 @@ input:checked + .slider:before{transform:translateX(20px)}
       <div class="form-group"><label>Date of Birth</label><input type="date" id="regDob" required></div>
       <div class="form-group"><label>Nationality</label><input type="text" id="regNationality" required></div>
 
-      <h3 class="section-title">Identity Verification (KYC)</h3>
-      <div class="form-group"><label>Government ID / Passport</label><input type="file" required></div>
-      <div class="form-group"><label>Country of Residence</label><select id="countrySelect" required><option value="">Select country</option></select></div>
-      <div class="form-group"><label>Proof of Address</label><input type="file" required></div>
 
       <h3 class="section-title">Security</h3>
       <div class="form-group"><label>Password</label><input type="password" id="regPass" minlength="8" required></div>
@@ -732,15 +728,6 @@ function safeText(value) {
   }[ch]));
 }
 
-// Populate countries dropdown
-const countrySelect = document.getElementById("countrySelect");
-Object.keys(countryProfiles).forEach(c => {
-  const opt = document.createElement("option");
-  opt.value = c;
-  opt.textContent = c;
-  countrySelect.appendChild(opt);
-});
-
 // NAVIGATION
 function hideAllPages() {
   document.getElementById("homePage").classList.add("hidden");
@@ -768,7 +755,6 @@ async function handleRegister(event) {
   const lastName = document.getElementById("regLastName").value.trim();
   const email = document.getElementById("regEmail").value.trim().toLowerCase();
   const phone = document.getElementById("regPhone").value.trim();
-  const country = document.getElementById("countrySelect").value;
   const password = document.getElementById("regPass").value;
   const confirmPassword = document.getElementById("regConfirmPassword").value;
   const passError = document.getElementById("passError");
@@ -794,8 +780,7 @@ async function handleRegister(event) {
           full_name: fullName,
           first_name: firstName,
           last_name: lastName,
-          phone,
-          country
+          phone
         }
       }
     });
