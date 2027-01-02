@@ -2280,7 +2280,7 @@ async function haFindAccountBySpecialNumber() {
   results.innerHTML = '<tr><td colspan="7">Searching...</td></tr>';
   try {
     await haIsAdmin();
-    if (!/^HC-\\d{12}$/.test(number)) {
+    if (!/^HC-\d{12}$/.test(number)) {
       throw new Error("Enter a valid HAVENCORE special number in the format HC- followed by 12 digits.");
     }
     const { data, error } = await supabaseClient.rpc("admin_find_account_by_receiving_number", {
