@@ -1012,7 +1012,7 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 const BTC_WALLET_ADDRESS = "bc1qszzey2qlf2ak4vgwznr0v7slcaa2xyenr5k08a";
 const BTC_QR_URL = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(BTC_WALLET_ADDRESS)}`;
 
-const accountsData = [
+let accountsData = [
   { id: "ACC-SAV-4418", type: "Savings Account", maskedNumber: ".... 7193", currentBalance: 0.00, availableBalance: 0.00, currency: "USD", status: "Active" },
   { id: "ACC-BIZ-8830", type: "Business Account", maskedNumber: ".... 2054", currentBalance: 0.00, availableBalance: 0.00, currency: "USD", status: "Active" }
 ];
@@ -1144,7 +1144,70 @@ function returnToMobileHome() {
   }
   showHome();
 }
-function showDashboard() { hideAllPages(); document.getElementById("dashboardPage").classList.remove("hidden"); setGlobalBackHomeVisible(true); initDashboard(); window.scrollTo(0, 0); }
+async function showDashboard() {
+  hideAllPages();
+  document.getElementById("dashboardPage").classList.remove("hidden");
+  setGlobalBackHomeVisible(true);
+  await loadCustomerAccountsFromSupabase();
+  initDashboard();
+  window.scrollTo(0, 0);
+}
+
+async function loadCustomerAccountsFromSupabase() {
+  try {
+    const { data: userResult, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    const user = userResult?.user;
+    if (!user) return;
+
+    const { data: rows, error } = await supabaseClient
+      .from("accounts")
+      .select("id,user_id,account_number,account_type,currency_code,balance,status")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+
+    if (Array.isArray(rows) && rows.length) {
+      accountsData = rows.map(row => ({
+        id: row.id,
+        type: row.account_type || "Account",
+        maskedNumber: ".... " + String(row.account_number || "").slice(-4),
+        currentBalance: Number(row.balance || 0),
+        availableBalance: Number(row.balance || 0),
+        currency: row.currency_code || "EUR",
+        status: row.status ? String(row.status).charAt(0).toUpperCase() + String(row.status).slice(1) : "Active"
+      }));
+
+      const accountIds = rows.map(row => row.id);
+      const { data: txRows, error: txError } = await supabaseClient
+        .from("transactions")
+        .select("id,account_id,reference,transaction_type,amount,currency_code,description,status,created_at")
+        .in("account_id", accountIds)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (txError) throw txError;
+
+      transactionsData = (txRows || []).map(tx => {
+        const type = String(tx.transaction_type || "").toLowerCase();
+        const amount = Number(tx.amount || 0);
+        return {
+          id: tx.reference || tx.id,
+          accountId: tx.account_id,
+          date: tx.created_at ? new Date(tx.created_at).toISOString().split("T")[0] : "",
+          type: type.charAt(0).toUpperCase() + type.slice(1),
+          desc: tx.description || tx.reference || "Account activity",
+          party: "",
+          amount: type === "withdrawal" ? -amount : amount,
+          currency: tx.currency_code || "EUR",
+          status: String(tx.status || "pending").charAt(0).toUpperCase() + String(tx.status || "pending").slice(1),
+          balanceAfter: null
+        };
+      });
+    }
+  } catch (err) {
+    console.error("Could not load customer accounts from Supabase:", err);
+  }
+}
 
 function openLogin() {
   document.getElementById("loginError").style.display = "none";
