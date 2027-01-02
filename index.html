@@ -764,14 +764,13 @@ input:checked + .slider:before{transform:translateX(20px)}
 
       <!-- TAB 3: MONEY TRANSFERS -->
       <div id="tab-transfers" class="hidden">
-        <div style="display:flex;justify-content:flex-start;margin-bottom:14px"><button type="button" class="btn-outline" onclick="showHome()">← Back to Home</button></div>
+        <div style="display:flex;justify-content:flex-start;margin-bottom:14px"><button type="button" class="btn-outline" onclick="returnToMobileHome()">← Back to Home</button></div>
         <div class="welcome-row"><div><h1>Money Transfers</h1><p style="font-size:13.5px;color:var(--muted)">Choose an internal HAVENCORE demo transfer or an international wire transfer demo.</p></div></div>
         <div class="two-col">
           <div class="panel">
             <h3 style="color:var(--navy);margin-bottom:16px">Initiate Transfer</h3>
             <form onsubmit="previewTransfer(event)">
               <div class="form-group"><label>Transfer Type</label><select id="tfTransferType" onchange="updateTransferTypeFields()"><option value="internal">Internal HAVENCORE Transfer</option><option value="international">International Wire Transfer</option></select></div>
-              <p class="fee-note" style="margin-bottom:12px">Demo only: no funds are sent or received. International wire transfers require a licensed payment provider.</p>
               <div class="form-group"><label>From Account</label><select id="tfFromAccount"></select></div>
               <div class="form-group"><label>Recipient Full Name / Company</label><input type="text" id="tfRecipient" placeholder="Recipient name" required></div>
               <div class="form-group"><label id="tfRecipientIdLabel">Recipient HAVENCORE Receiving Number</label><input type="text" id="tfRecipAcc" placeholder="Enter HAVENCORE receiving number" required></div>
@@ -1119,6 +1118,18 @@ function showHome() {
   document.getElementById("dashMenu")?.classList.add("hidden");
   document.getElementById("notifDropdown")?.classList.remove("active");
   window.scrollTo(0, 0);
+}
+function returnToMobileHome() {
+  const dashboard = document.getElementById("dashboardPage");
+  if (dashboard && !dashboard.classList.contains("hidden")) {
+    document.getElementById("dashMenu")?.classList.add("hidden");
+    document.getElementById("notifDropdown")?.classList.remove("active");
+    switchDashTab("overview");
+    setGlobalBackHomeVisible(true);
+    window.scrollTo(0, 0);
+    return;
+  }
+  showHome();
 }
 function showDashboard() { hideAllPages(); document.getElementById("dashboardPage").classList.remove("hidden"); setGlobalBackHomeVisible(true); initDashboard(); window.scrollTo(0, 0); }
 
@@ -2154,6 +2165,6 @@ supabaseClient.auth.onAuthStateChange(() => setTimeout(haCheckAdminButton, 0));
 initDashboard();
 </script>
 
-<button type="button" id="globalBackHomeButton" class="global-back-home hidden" onclick="showHome()" aria-label="Back to home">← Back to Home</button>
+<button type="button" id="globalBackHomeButton" class="global-back-home hidden" onclick="returnToMobileHome()" aria-label="Back to home">← Back to Home</button>
 </body>
 </html>
