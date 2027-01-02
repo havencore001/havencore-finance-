@@ -52,3 +52,31 @@ REVOKE ALL ON FUNCTION public.hc_assign_receiving_number(uuid) FROM PUBLIC, anon
 REVOKE ALL ON FUNCTION public.hc_on_auth_user_created() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.hc_get_my_receiving_number() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.hc_get_my_receiving_number() TO authenticated;
+
+-- Resolve an internal receiving number to the customer's registered display name.
+-- Only authenticated users can call this; only the name is returned.
+CREATE OR REPLACE FUNCTION public.hc_lookup_transfer_recipient(p_receiving_number text)
+RETURNS TABLE(full_name text)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth
+AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'You must be signed in.';
+  END IF;
+  IF p_receiving_number IS NULL OR length(trim(p_receiving_number)) < 8 THEN
+    RETURN;
+  END IF;
+  RETURN QUERY
+    SELECT COALESCE(NULLIF(trim(u.raw_user_meta_data->>'full_name'), ''), split_part(u.email, '@', 1))::text
+    FROM public.hc_receiving_numbers n
+    JOIN auth.users u ON u.id = n.user_id
+    WHERE upper(n.receiving_number) = upper(trim(p_receiving_number))
+      AND n.user_id <> auth.uid()
+    LIMIT 1;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.hc_lookup_transfer_recipient(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.hc_lookup_transfer_recipient(text) TO authenticated;
