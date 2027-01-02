@@ -24,6 +24,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;background:#fff;color:var(
 img,svg,video,canvas{max-width:100%}
 input,select,textarea,button{max-width:100%;font:inherit}
 .hidden{display:none !important}
+.site-demo-notice{width:100%;padding:18px 5%;background:#7f1d1d;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-bottom:4px solid #fecaca}
+.site-demo-notice strong{font-size:clamp(18px,3vw,25px);font-weight:900;letter-spacing:.5px}
+.site-demo-notice span{max-width:1200px;font-size:clamp(13px,1.7vw,16px);font-weight:650;line-height:1.5}
+@media(max-width:600px){.site-demo-notice{padding:14px 12px}.site-demo-notice span{font-size:13px}}
 
 /* HEADER */
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 5%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.06);position:sticky;top:0;z-index:99;flex-wrap:wrap;gap:10px}
@@ -474,6 +478,12 @@ input:checked + .slider:before{transform:translateX(20px)}
 </head>
 <body>
 
+<!-- Single site-wide status notice -->
+<div class="site-demo-notice" role="note" aria-label="Important service notice">
+  <strong>HAVENCORE FINANCE — DEMONSTRATION PLATFORM</strong>
+  <span>This is a software demonstration, not a licensed bank or payment service. Balances and transactions are simulated; no real funds move. Receiving numbers work only as internal demo identifiers, not bank account numbers. Identity checks are simulated—do not upload real identity documents.</span>
+</div>
+
 <!-- 3-SECOND LOGIN LOADING SCREEN -->
 <div id="loginLoadingScreen">
   <img class="splash-logo" src="https://img.icons8.com/color/96/bank.png" alt="HAVENCORE FINANCE logo">
@@ -494,16 +504,16 @@ input:checked + .slider:before{transform:translateX(20px)}
   <section class="hero">
     <div class="hero-card">
       <h1>HAVENCORE FINANCE</h1>
-      <p>Providing integrated banking, markets, treasury, investment and risk management solutions to corporations, governments and institutions across global markets.</p>
+      <p>A digital finance platform concept bringing account dashboards, currency views and payment workflows together in one place.</p>
     </div>
   </section>
   <section class="section">
     <h2>About HAVENCORE FINANCE</h2>
-    <p>HAVENCORE FINANCE is one of the world's leading financial institutions, serving millions of consumer, corporate, institutional and government clients globally through a comprehensive suite of banking and financial services.</p>
+    <p>Explore a modern interface concept for managing account information, reviewing activity and navigating multi-currency finance tools.</p>
   </section>
   <section class="section bg-gray">
     <h2>Who We Are</h2>
-    <p>With a history spanning more than a century, HAVENCORE FINANCE has played a central role in global economic development, capital formation and financial innovation.</p>
+    <p>The platform concept focuses on clear account information, accessible digital workflows and a responsive experience across devices.</p>
     <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=1632" alt="Who We Are">
   </section>
   <section class="section">
@@ -516,10 +526,10 @@ input:checked + .slider:before{transform:translateX(20px)}
   </section>
   <section class="stats">
     <div class="stats-grid">
-      <div class="stat"><h3>35+</h3><p>Countries</p></div>
-      <div class="stat"><h3>150+</h3><p>Markets Served</p></div>
-      <div class="stat"><h3>$3T+</h3><p>Assets Managed</p></div>
-      <div class="stat"><h3>200k+</h3><p>Employees</p></div>
+      <div class="stat"><h3>Accounts</h3><p>Account overview interface</p></div>
+      <div class="stat"><h3>Transfers</h3><p>Payment workflow preview</p></div>
+      <div class="stat"><h3>Currency</h3><p>Multi-currency display</p></div>
+      <div class="stat"><h3>Support</h3><p>Customer support interface</p></div>
     </div>
   </section>
   <footer>
@@ -675,7 +685,7 @@ input:checked + .slider:before{transform:translateX(20px)}
             <button type="button" class="btn-outline" onclick="copyHcReceivingNumber()">Copy number</button>
           </div>
           <p id="hcReceivingNumberStatus" class="auth-feedback" style="margin-top:8px">Loading your secure receiving number...</p>
-          <p style="font-size:11px;color:var(--muted);margin-top:8px">Internal demo identifier only. It is not a bank account number and cannot receive transfers from other banks.</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:8px">Internal receiving ID only; it is not a bank account number.</p>
         </div>
         <div id="tierPanelHomePlaceholder"></div>
         <div class="panel tier-panel hidden" id="tierVerificationPanel">
@@ -683,10 +693,10 @@ input:checked + .slider:before{transform:translateX(20px)}
           <p style="font-size:13px;color:var(--muted);margin-bottom:14px">New accounts start at Tier 1. Daily transaction limit: <strong id="tierDailyLimit">US$5,000</strong>. Local-currency equivalents are indicative reference conversions, not guaranteed execution rates.</p>
           <div class="tier-progress-grid">
             <div class="tier-step active" id="tierStep1"><strong>Tier 1 · Starter</strong><span>Available when your account is opened</span><b id="tierLimitLocal">Daily limit: US$5,000</b></div>
-            <div class="tier-step" id="tierStep2"><strong>Tier 2 · Address + face check</strong><span>Submit proof of address and complete a face-verification check.</span><div class="form-group"><label for="tierAddressFile">Proof of address (demo selection only)</label><input id="tierAddressFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><button type="button" class="btn-outline" onclick="runDemoFaceCheck()">Complete demo face check</button><p id="tierFaceStatus" class="auth-feedback">Face check not completed.</p><button type="button" class="btn-submit" onclick="submitTier2Demo()">Submit Tier 2 requirements</button></div>
-            <div class="tier-step" id="tierStep3"><strong>Tier 3 · Identity verification</strong><span>Submit government ID and complete three transactions on the same day.</span><div class="form-group"><label for="tierGovIdFile">Government ID (demo selection only)</label><input id="tierGovIdFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><p id="tierTxnCount" class="auth-feedback">Today's completed transactions: 0 / 3</p><button type="button" class="btn-submit" onclick="submitTier3Demo()">Submit Tier 3 requirements</button></div>
+            <div class="tier-step" id="tierStep2"><strong>Tier 2 · Address + face check</strong><span>Submit proof of address and complete a face-verification check.</span><div class="form-group"><label for="tierAddressFile">Proof of address</label><input id="tierAddressFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><button type="button" class="btn-outline" onclick="runDemoFaceCheck()">Complete face check</button><p id="tierFaceStatus" class="auth-feedback">Face check not completed.</p><button type="button" class="btn-submit" onclick="submitTier2Demo()">Submit Tier 2 requirements</button></div>
+            <div class="tier-step" id="tierStep3"><strong>Tier 3 · Identity verification</strong><span>Submit government ID and complete three transactions on the same day.</span><div class="form-group"><label for="tierGovIdFile">Government ID</label><input id="tierGovIdFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><p id="tierTxnCount" class="auth-feedback">Today's completed transactions: 0 / 3</p><button type="button" class="btn-submit" onclick="submitTier3Demo()">Submit Tier 3 requirements</button></div>
           </div>
-          <p class="auth-feedback" style="margin-top:12px">DEMO ONLY: selected files are not uploaded or stored, and face verification is simulated. Do not submit real identity documents here. Real KYC requires a secure, compliant verification provider.</p>
+          
         </div>
         <div class="kpi-grid">
           <div class="kpi-card"><div class="kpi-title">Total Deposits</div><div class="kpi-val" style="color:var(--success)" id="kpiDeposits">$0.00</div><div class="kpi-sub" style="color:var(--muted)">Recorded credits</div></div>
@@ -1683,7 +1693,7 @@ function openFullScreenAction(type) {
     renderCardCenterView(body);
   } else if (type === "tiers") {
     title.textContent = "Upgrade Tier";
-    subtitle.textContent = "Review your account tier and demo verification requirements.";
+    subtitle.textContent = "Review your account tier and verification requirements.";
     const tierPanel=document.getElementById("tierVerificationPanel");
     body.appendChild(tierPanel);
     tierPanel.classList.remove("hidden");
