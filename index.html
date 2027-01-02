@@ -952,6 +952,7 @@ const supabaseClient = window.supabase.createClient(
 );
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
+  window.hcCurrentUser = session?.user || null;
   if (event === "INITIAL_SESSION" && session?.user) {
     const user = session.user;
     const fullName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Client";
@@ -1333,9 +1334,8 @@ function applyUserToUI(fullName, email) {
   updateTimeGreeting();
   document.getElementById("headerAvatarFallback").textContent = initials;
   document.getElementById("rcpSender").textContent = `${fullName} (.... 4829)`;
-  if (!document.getElementById("profilePreviewAvatar").querySelector("img")) {
-    document.getElementById("profilePreviewAvatar").textContent = initials;
-  }
+  if (!document.getElementById("profilePreviewAvatar").querySelector("img")) document.getElementById("profilePreviewAvatar").textContent = initials;
+  const photoUrl = supabaseClient.auth.getUser().then(({data}) => data.user?.user_metadata?.profile_photo_url).then(url => { if (url) displayProfilePicture(url); }).catch(() => {});
 }
 
 // ==================== DASHBOARD LOGIC ====================
@@ -1653,6 +1653,11 @@ function openFullScreenAction(type) {
         <button type="button" onclick="sendFsMsg()">Send Message</button>
       </div></div>`;
     renderFsSupportMessages();
+    if (window.hcSupportPrefill) {
+      const supportInput = document.getElementById("fsChatInput");
+      if (supportInput) { supportInput.value = window.hcSupportPrefill; supportInput.focus(); }
+      window.hcSupportPrefill = "";
+    }
   } else if (type === "confirmTransfer" && pendingTransferPayload) {
     const p = pendingTransferPayload;
     const acc = accountsData[p.accIdx];
@@ -1734,6 +1739,9 @@ function handleQuickCash(e, mode) {
 
 function renderCardCenterView(container) {
   const holderName = (document.getElementById("profName")?.value || "CLIENT").toUpperCase();
+  const user = window.hcCurrentUser || null;
+  const cardRequests = user?.user_metadata?.card_requests || [];
+  const pendingHtml = cardRequests.filter(r => r.status === "Pending").map(r => `<div class="panel" style="margin:12px 0;border-left:4px solid #d97706"><strong>${safeText(r.format)} card request</strong> <span style="color:#b45309;font-weight:700">PENDING</span><div style="font-size:13px;color:var(--muted);margin-top:5px">Submitted ${safeText(new Date(r.created_at).toLocaleString())}</div></div>`).join("");
   const activeCard = issuedCards[selectedCardIndex] || null;
   const issuedHtml = activeCard ? `
     <div class="virtual-card ${activeCard.format === "Physical" ? "physical-theme" : ""} ${activeCard.frozen ? "frozen" : ""}">
@@ -1744,7 +1752,7 @@ function renderCardCenterView(container) {
     <button class="btn-outline" onclick="toggleIssuedCardFreeze(${selectedCardIndex})">${activeCard.frozen ? "Unfreeze Card" : "Freeze Card"}</button>
   ` : "";
 
-  container.innerHTML = `${issuedHtml}
+  container.innerHTML = `${pendingHtml}${issuedHtml}
     <div style="max-width:620px;border-top:1px solid var(--border);padding-top:20px;margin-top:16px">
       <h3 style="color:var(--navy);font-size:17px;margin-bottom:14px">Apply for a Card</h3>
       <form onsubmit="submitCardApplication(event)">
@@ -1775,16 +1783,29 @@ function togglePhysicalDeliveryFields() {
   if (fee) fee.innerHTML = physical ? "Physical card delivery fee depends on your delivery location." : "Virtual card fee: <strong>$40.00 USD</strong>.";
 }
 
-function submitCardApplication(e) {
+async function submitCardApplication(e) {
   e.preventDefault();
   const format = document.getElementById("cardFormatSelect").value;
   const accountIndex = parseInt(document.getElementById("cardLinkedAcc").value, 10);
   const holder = document.getElementById("cardHolderInput").value.trim().toUpperCase();
-  const last4 = String(Math.floor(1000 + Math.random() * 9000));
-  issuedCards.unshift({ format, accountId: accountsData[accountIndex].id, holder, last4, exp: "09/29", frozen: false });
-  selectedCardIndex = 0;
+  const userResult = await supabaseClient.auth.getUser();
+  const user = userResult.data?.user;
+  if (userResult.error || !user) { alert("Please sign in again to submit a card request."); return; }
+  const request = {
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    format, holder, account_id: accountsData[accountIndex]?.id || "",
+    status: "Pending", created_at: new Date().toISOString()
+  };
+  const requests = user.user_metadata?.card_requests || [];
+  const { data, error } = await supabaseClient.auth.updateUser({ data: { card_requests: [...requests, request] } });
+  if (error) { alert("Your card request could not be saved: " + error.message); return; }
+  window.hcCurrentUser = data.user;
+  const delivery = format === "Physical"
+    ? "Delivery details: " + ["deliveryRecipientInput","deliveryCountryInput","deliveryStateInput","deliveryStreetInput"].map(id => document.getElementById(id)?.value.trim() || "").join(", ")
+    : "Requested format: Virtual card.";
+  window.hcSupportPrefill = `Hello HAVENCORE FINANCE Support, I would like to request a ${format.toLowerCase()} card. Cardholder name: ${holder}. Linked account: ${request.account_id}. ${delivery} Please review my request and advise on the next steps. My request status currently shows Pending.`;
   openFullScreenAction("cards");
-  alert(`${format} card application recorded.`);
+  alert(format + " card request submitted. Status: Pending. Contact Support to continue.");
 }
 
 function toggleIssuedCardFreeze(idx) {
@@ -1830,18 +1851,35 @@ function saveProfile(e) {
   alert("Profile details updated successfully.");
 }
 
-function updateProfilePicture(e) {
-  const file = e.target.files[0];
+async function updateProfilePicture(e) {
+  const file = e.target.files?.[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    document.getElementById("profilePreviewAvatar").innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover">`;
-    const img = document.getElementById("headerAvatarImg");
-    img.src = ev.target.result;
-    img.classList.remove("hidden");
-    document.getElementById("headerAvatarFallback").classList.add("hidden");
-  };
-  reader.readAsDataURL(file);
+  if (!file.type.startsWith("image/") || file.size > 3 * 1024 * 1024) {
+    alert("Choose an image under 3 MB.");
+    e.target.value = "";
+    return;
+  }
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) { alert("Please sign in again before saving your profile picture."); return; }
+  const user = userData.user;
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = user.id + "/avatar." + ext;
+  const { error: uploadError } = await supabaseClient.storage.from("profile-photos").upload(path, file, { upsert: true, contentType: file.type });
+  if (uploadError) { alert("Profile picture could not be saved. Check that the Supabase profile-photos bucket and its upload policy are set up. " + uploadError.message); return; }
+  const { data: urlData } = supabaseClient.storage.from("profile-photos").getPublicUrl(path);
+  const photoUrl = urlData.publicUrl + "?v=" + Date.now();
+  const { error: metadataError } = await supabaseClient.auth.updateUser({ data: { profile_photo_url: photoUrl } });
+  if (metadataError) { alert("Image uploaded, but the profile could not be updated: " + metadataError.message); return; }
+  displayProfilePicture(photoUrl);
+  alert("Your profile picture has been saved to your account.");
+}
+function displayProfilePicture(url) {
+  if (!url) return;
+  const preview = document.getElementById("profilePreviewAvatar");
+  if (preview) preview.innerHTML = `<img src="${safeText(url)}" alt="Profile picture" style="width:100%;height:100%;object-fit:cover">`;
+  const img = document.getElementById("headerAvatarImg");
+  if (img) { img.src = url; img.classList.remove("hidden"); }
+  document.getElementById("headerAvatarFallback")?.classList.add("hidden");
 }
 
 async function updatePassword(e) {
