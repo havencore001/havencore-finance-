@@ -416,6 +416,60 @@ input:checked + .slider:before{transform:translateX(20px)}
  #dashboardPage .qa-btn{gap:8px;padding:11px 9px;font-size:12px;min-height:68px}
  #dashboardPage .qa-icon{width:34px;height:34px;font-size:16px}
 }
+
+/* Responsive dashboard header: fit narrow portrait screens without horizontal scrolling */
+#dashboardPage .dash-header{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:nowrap;gap:clamp(6px,1.5vw,16px);min-width:0;
+}
+#dashboardPage .dash-brand{
+  display:flex;align-items:center;flex:0 1 auto;min-width:0;
+  gap:clamp(6px,1vw,10px);white-space:nowrap;
+}
+#dashboardPage .dash-brand .brand-mark{flex:0 0 auto;width:clamp(30px,4vw,38px);height:clamp(30px,4vw,38px)}
+#dashboardPage .dash-brand>span:last-child{min-width:0;font-size:clamp(12px,1.4vw,17px)}
+#dashboardPage .dash-header-right{
+  display:flex;align-items:center;justify-content:flex-end;
+  flex:0 1 auto;min-width:0;gap:clamp(5px,1vw,10px);flex-wrap:nowrap;
+}
+#dashboardPage #regionBadge{
+  display:block!important;max-width:clamp(92px,17vw,210px);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:clamp(9px,1vw,12px)!important;padding:6px 8px!important;
+}
+#dashboardPage .dash-menu-wrap{flex:0 0 auto}
+#dashboardPage .dash-menu-button{width:clamp(36px,4vw,46px);height:clamp(36px,4vw,46px);font-size:25px}
+#dashboardPage .user-pill{
+  display:flex;align-items:center;gap:6px;flex:0 1 auto;
+  min-width:0;max-width:clamp(100px,20vw,220px);padding:4px 9px 4px 4px;
+}
+#dashboardPage .user-pill .user-avatar{flex:0 0 auto;width:30px;height:30px}
+#dashboardPage #headerUserName{
+  display:block;min-width:0;max-width:clamp(55px,12vw,155px);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10px,1.1vw,13.5px)!important;
+}
+@media(max-width:640px){
+  #dashboardPage .dash-header{padding:9px 10px;gap:8px}
+  #dashboardPage .dash-brand{gap:6px;letter-spacing:0}
+  #dashboardPage .dash-brand>span:last-child{font-size:12px;letter-spacing:0}
+  #dashboardPage .dash-brand small{font-size:8px;letter-spacing:1.5px}
+  #dashboardPage .dash-header-right{gap:5px;flex:1 1 auto}
+  #dashboardPage #regionBadge{max-width:min(27vw,112px);font-size:9px!important}
+  #dashboardPage .user-pill{max-width:min(34vw,132px);gap:4px;padding-right:6px}
+  #dashboardPage #headerUserName{max-width:calc(34vw - 45px);font-size:10px!important}
+  #dashboardPage .user-pill .user-avatar{width:27px;height:27px}
+  #dashboardPage .dash-menu-button{width:35px;height:35px;font-size:23px;border-radius:10px}
+}
+@media(max-width:360px){
+  #dashboardPage .dash-header{padding:8px 7px;gap:4px}
+  #dashboardPage .dash-brand>span:last-child{font-size:10px}
+  #dashboardPage .dash-brand small{font-size:7px;letter-spacing:1px}
+  #dashboardPage #regionBadge{max-width:85px;padding:5px 6px!important;font-size:8px!important}
+  #dashboardPage .user-pill{max-width:105px}
+  #dashboardPage #headerUserName{max-width:57px;font-size:9px!important}
+  #dashboardPage .dash-menu-button{width:32px;height:32px}
+}
+
 </style>
 </head>
 <body>
