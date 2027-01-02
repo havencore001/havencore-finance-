@@ -1741,7 +1741,7 @@ function renderCardCenterView(container) {
   const holderName = (document.getElementById("profName")?.value || "CLIENT").toUpperCase();
   const user = window.hcCurrentUser || null;
   const cardRequests = user?.user_metadata?.card_requests || [];
-  const pendingHtml = cardRequests.filter(r => r.status === "Pending").map(r => `<div class="panel" style="margin:12px 0;border-left:4px solid #d97706"><strong>${safeText(r.format)} card request</strong> <span style="color:#b45309;font-weight:700">PENDING</span><div style="font-size:13px;color:var(--muted);margin-top:5px">Submitted ${safeText(new Date(r.created_at).toLocaleString())}</div></div>`).join("");
+  const pendingHtml = cardRequests.filter(r => r.status === "Pending").map(r => `<div class="panel" style="margin:12px 0;border-left:4px solid #d97706"><strong>${safeText(r.format)} card request</strong> <span style="color:#b45309;font-weight:700">PENDING</span><div style="font-size:13px;color:var(--muted);margin:5px 0 12px">Submitted ${safeText(new Date(r.created_at).toLocaleString())}</div><button type="button" class="btn-outline" onclick="openCardSupportRequest('${safeText(r.id)}')">Contact Support about this request</button></div>`).join("");
   const activeCard = issuedCards[selectedCardIndex] || null;
   const issuedHtml = activeCard ? `
     <div class="virtual-card ${activeCard.format === "Physical" ? "physical-theme" : ""} ${activeCard.frozen ? "frozen" : ""}">
@@ -1806,6 +1806,15 @@ async function submitCardApplication(e) {
   window.hcSupportPrefill = `Hello HAVENCORE FINANCE Support, I would like to request a ${format.toLowerCase()} card. Cardholder name: ${holder}. Linked account: ${request.account_id}. ${delivery} Please review my request and advise on the next steps. My request status currently shows Pending.`;
   openFullScreenAction("cards");
   alert(format + " card request submitted. Status: Pending. Contact Support to continue.");
+}
+
+async function openCardSupportRequest(requestId) {
+  const { data, error } = await supabaseClient.auth.getUser();
+  if (error || !data.user) { alert("Please sign in again."); return; }
+  const request = (data.user.user_metadata?.card_requests || []).find(r => r.id === requestId);
+  if (!request) { alert("Card request not found."); return; }
+  window.hcSupportPrefill = `Hello HAVENCORE FINANCE Support, I am following up on my Pending ${request.format.toLowerCase()} card request. Cardholder name: ${request.holder}. Request ID: ${request.id}. Please advise on the next steps.`;
+  openFullScreenAction("support");
 }
 
 function toggleIssuedCardFreeze(idx) {
