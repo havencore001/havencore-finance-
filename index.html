@@ -764,21 +764,24 @@ input:checked + .slider:before{transform:translateX(20px)}
 
       <!-- TAB 3: MONEY TRANSFERS -->
       <div id="tab-transfers" class="hidden">
-        <div class="welcome-row"><div><h1>Money Transfers</h1><p style="font-size:13.5px;color:var(--muted)">Initiate domestic or international wire transfers.</p></div></div>
+        <div style="display:flex;justify-content:flex-start;margin-bottom:14px"><button type="button" class="btn-outline" onclick="showHome()">← Back to Home</button></div>
+        <div class="welcome-row"><div><h1>Money Transfers</h1><p style="font-size:13.5px;color:var(--muted)">Choose an internal HAVENCORE demo transfer or an international wire transfer demo.</p></div></div>
         <div class="two-col">
           <div class="panel">
             <h3 style="color:var(--navy);margin-bottom:16px">Initiate Transfer</h3>
             <form onsubmit="previewTransfer(event)">
+              <div class="form-group"><label>Transfer Type</label><select id="tfTransferType" onchange="updateTransferTypeFields()"><option value="internal">Internal HAVENCORE Transfer</option><option value="international">International Wire Transfer</option></select></div>
+              <p class="fee-note" style="margin-bottom:12px">Demo only: no funds are sent or received. International wire transfers require a licensed payment provider.</p>
               <div class="form-group"><label>From Account</label><select id="tfFromAccount"></select></div>
-              <div class="form-group"><label>Recipient Full Name / Company</label><input type="text" id="tfRecipient" placeholder="e.g., Meridian Global Corp" required></div>
-              <div class="form-group"><label>Recipient Account Number / IBAN</label><input type="text" id="tfRecipAcc" placeholder="e.g., 8840192837" required></div>
-              <div class="form-group"><label>Recipient Bank</label><input type="text" id="tfBank" placeholder="e.g., Barclays Bank PLC" required></div>
+              <div class="form-group"><label>Recipient Full Name / Company</label><input type="text" id="tfRecipient" placeholder="Recipient name" required></div>
+              <div class="form-group"><label id="tfRecipientIdLabel">Recipient HAVENCORE Receiving Number</label><input type="text" id="tfRecipAcc" placeholder="Enter HAVENCORE receiving number" required></div>
+              <div class="form-group hidden" id="tfBankGroup"><label>Recipient Bank</label><input type="text" id="tfBank" placeholder="e.g., Barclays Bank PLC"></div>
               <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
                 <div class="form-group"><label>Amount</label><input type="number" id="tfAmount" min="0.01" step="0.01" placeholder="0.00" required></div>
-                <div class="form-group"><label>Currency</label><select id="tfCurrency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="NGN">NGN</option></select></div>
+                <div class="form-group"><label>Currency</label><select id="tfCurrency"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="NGN">NGN</option></select></div>
               </div>
-              <div class="form-group"><label>Description / Reference</label><input type="text" id="tfDesc" placeholder="e.g., Invoice #4092 Settlement" required></div>
-              <button type="submit" class="btn-submit">Review & Confirm Transfer</button>
+              <div class="form-group"><label>Description / Reference</label><input type="text" id="tfDesc" placeholder="Payment reference" required></div>
+              <button type="submit" class="btn-submit">Review Demo Transfer</button>
             </form>
           </div>
           <div class="panel">
@@ -1524,16 +1527,40 @@ function populateTransferAccounts() {
   sel.innerHTML = accountsData.map((acc, i) => `<option value="${i}">${acc.type} (${acc.maskedNumber}) - Avail: ${fmtPlainAmount(acc.availableBalance)}</option>`).join("");
 }
 
+function updateTransferTypeFields() {
+  const type = document.getElementById("tfTransferType")?.value || "internal";
+  const bankGroup = document.getElementById("tfBankGroup");
+  const bankInput = document.getElementById("tfBank");
+  const label = document.getElementById("tfRecipientIdLabel");
+  const recipientInput = document.getElementById("tfRecipAcc");
+  if (type === "international") {
+    bankGroup?.classList.remove("hidden");
+    if (bankInput) bankInput.required = true;
+    if (label) label.textContent = "Recipient IBAN / Account Number";
+    if (recipientInput) recipientInput.placeholder = "Enter recipient IBAN or account number";
+  } else {
+    bankGroup?.classList.add("hidden");
+    if (bankInput) { bankInput.required = false; bankInput.value = ""; }
+    if (label) label.textContent = "Recipient HAVENCORE Receiving Number";
+    if (recipientInput) recipientInput.placeholder = "Enter HAVENCORE receiving number";
+  }
+}
 function previewTransfer(e) {
   e.preventDefault();
+  const transferType = document.getElementById("tfTransferType")?.value || "internal";
   const accIdx = parseInt(document.getElementById("tfFromAccount").value, 10);
   const acc = accountsData[accIdx];
+  if (!acc) { alert("Please select a valid source account."); return; }
   const recipient = document.getElementById("tfRecipient").value.trim();
   const recipAcc = document.getElementById("tfRecipAcc").value.trim();
-  const bank = document.getElementById("tfBank").value.trim();
+  const bank = transferType === "international" ? document.getElementById("tfBank").value.trim() : "HAVENCORE FINANCE";
   const amount = parseFloat(document.getElementById("tfAmount").value);
   const currency = document.getElementById("tfCurrency").value;
   const desc = document.getElementById("tfDesc").value.trim();
+  if (!recipient || !recipAcc || !Number.isFinite(amount) || amount <= 0 || (transferType === "international" && !bank)) {
+    alert("Please complete all required transfer details.");
+    return;
+  }
   const dailyUsed = getTodayTransferTotalUSD();
   const amountUSD = toUSD(amount, currency);
   if (demoTierLevel === 1 && dailyUsed + amountUSD > 5000) {
@@ -1544,7 +1571,7 @@ function previewTransfer(e) {
     alert("Insufficient available balance in the selected account.");
     return;
   }
-  pendingTransferPayload = { accIdx, recipient, recipAcc, bank, amount, currency, desc };
+  pendingTransferPayload = { accIdx, recipient, recipAcc, bank, amount, currency, desc, transferType };
   openFullScreenAction("confirmTransfer");
 }
 
@@ -1578,7 +1605,7 @@ function executeTransfer() {
   pendingTransferPayload = null;
   initDashboard();
   switchDashTab("transfers");
-  alert(`Transfer ${txnId} completed successfully!`);
+  alert(`Demo transfer ${txnId} recorded. No real funds were sent or received.`);
 }
 
 let currentTxPage = 1;
@@ -1730,13 +1757,15 @@ function openFullScreenAction(type) {
         <div class="receipt-row"><span>From:</span><strong>${acc.type} (${acc.maskedNumber})</strong></div>
         <div class="receipt-row"><span>Recipient:</span><strong>${safeText(p.recipient)}</strong></div>
         <div class="receipt-row"><span>Account:</span><span>${safeText(p.recipAcc)}</span></div>
-        <div class="receipt-row"><span>Bank:</span><span>${safeText(p.bank)}</span></div>
+        <div class="receipt-row"><span>Transfer Type:</span><span>${p.transferType === "internal" ? "Internal HAVENCORE demo" : "International wire demo"}</span></div>
+        <div class="receipt-row"><span>Bank / Network:</span><span>${safeText(p.bank)}</span></div>
+        <p class="fee-note">Demo preview only. No funds will move through this website.</p>
         <div class="receipt-row"><span>Reference:</span><span>${safeText(p.desc)}</span></div>
         <div class="receipt-row" style="border:none;font-size:17px;padding-top:12px"><span>Amount:</span><strong>${activeRegion.symbol}${p.amount.toFixed(2)} ${p.currency}</strong></div>
       </div>
       <div style="display:flex;gap:12px">
         <button class="btn-outline" style="flex:1" onclick="pendingTransferPayload=null;switchDashTab('transfers');">Cancel</button>
-        <button class="btn-primary" style="flex:1" onclick="executeTransfer()">Authorize & Send</button>
+        <button class="btn-primary" style="flex:1" onclick="executeTransfer()">Record Demo Transfer</button>
       </div></div>`;
   }
   window.scrollTo(0, 0);
@@ -1746,7 +1775,7 @@ function switchDepositMode(mode) {
   const bankBtn = document.getElementById("modeBankBtn");
   const btcBtn = document.getElementById("modeBtcBtn");
   const container = document.getElementById("depositModeContainer");
-  if (!container) return;
+  if (!container || !bankBtn || !btcBtn) return;
   if (mode === "bank") {
     bankBtn.classList.add("active"); btcBtn.classList.remove("active");
     container.innerHTML = `<form onsubmit="handleQuickCash(event,'deposit')">
@@ -1772,6 +1801,10 @@ function handleQuickCash(e, mode) {
   const amt = parseFloat(document.getElementById("qcAmt").value);
   const source = document.getElementById("qcSource").value;
   const acc = accountsData[idx];
+  if (!acc || !Number.isFinite(amt) || amt <= 0 || !source) {
+    alert("Please select an account and enter a valid amount and reference.");
+    return;
+  }
   if (mode === "withdraw" && amt > acc.availableBalance) {
     alert("Insufficient available balance.");
     return;
