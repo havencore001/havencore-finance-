@@ -1295,7 +1295,7 @@ function previewTransfer(e) {
   const desc = document.getElementById("tfDesc").value.trim();
   const dailyUsed = getTodayTransferTotalUSD();
   const amountUSD = toUSD(amount, currency);
-  if (dailyUsed + amountUSD > 5000) {
+  if (demoTierLevel === 1 && dailyUsed + amountUSD > 5000) {
     alert(`Tier 1 daily transaction limit is ${formatLimitForCurrency(5000, currency)} (${currency}), equivalent to US$5,000. You have ${formatLimitForCurrency(Math.max(0, 5000 - dailyUsed), currency)} remaining today.`);
     return;
   }
