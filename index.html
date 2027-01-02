@@ -474,6 +474,11 @@ input:checked + .slider:before{transform:translateX(20px)}
   #dashboardPage .dash-menu-button{width:32px;height:32px}
 }
 
+
+/* Persistent navigation back to the public home page on every inner view */
+.global-back-home{position:fixed;left:14px;bottom:14px;z-index:12000;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border:1px solid #cbd5e1;border-radius:999px;background:#0a1f44;color:#fff;font-size:13px;font-weight:700;box-shadow:0 5px 18px rgba(10,31,68,.24);cursor:pointer}
+.global-back-home:hover{background:#163366}
+@media(max-width:600px){.global-back-home{left:10px;bottom:10px;padding:10px 13px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -1100,15 +1105,19 @@ function hideAllPages() {
   document.getElementById("registerPage").classList.add("hidden");
   document.getElementById("dashboardPage").classList.add("hidden");
 }
-function showRegister() { hideAllPages(); document.getElementById("registerPage").classList.remove("hidden"); window.scrollTo(0, 0); }
+function setGlobalBackHomeVisible(visible) {
+  document.getElementById("globalBackHomeButton")?.classList.toggle("hidden", !visible);
+}
+function showRegister() { hideAllPages(); document.getElementById("registerPage").classList.remove("hidden"); setGlobalBackHomeVisible(true); window.scrollTo(0, 0); }
 function showHome() {
   hideAllPages();
   document.getElementById("homePage").classList.remove("hidden");
+  setGlobalBackHomeVisible(false);
   document.getElementById("dashMenu")?.classList.add("hidden");
   document.getElementById("notifDropdown")?.classList.remove("active");
   window.scrollTo(0, 0);
 }
-function showDashboard() { hideAllPages(); document.getElementById("dashboardPage").classList.remove("hidden"); initDashboard(); window.scrollTo(0, 0); }
+function showDashboard() { hideAllPages(); document.getElementById("dashboardPage").classList.remove("hidden"); setGlobalBackHomeVisible(true); initDashboard(); window.scrollTo(0, 0); }
 
 function openLogin() {
   document.getElementById("loginError").style.display = "none";
@@ -2111,5 +2120,7 @@ async function haCheckAdminButton() {
 supabaseClient.auth.onAuthStateChange(() => setTimeout(haCheckAdminButton, 0));
 initDashboard();
 </script>
+
+<button type="button" id="globalBackHomeButton" class="global-back-home hidden" onclick="showHome()" aria-label="Back to home">← Back to Home</button>
 </body>
 </html>
