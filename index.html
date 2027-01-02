@@ -136,6 +136,17 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:6px 0;font-size:14
 .acc-big-num{font-size:32px;font-weight:700;margin-top:4px}
 .acc-sub-num{font-size:22px;font-weight:600;margin-top:4px}
 .acc-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:rgba(34,197,94,0.25);color:#86efac;margin-top:6px}
+
+ .tier-panel{border-left:4px solid #16a34a}
+ .tier-progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+ .tier-step{border:1px solid var(--border);border-radius:12px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;min-width:0}
+ .tier-step.active{border-color:#16a34a;background:#f0fdf4}
+ .tier-step strong{color:var(--navy);font-size:14px}
+ .tier-step span{font-size:12px;color:var(--muted);line-height:1.45}
+ .tier-step b{font-size:12px;color:#166534}
+ .tier-step .form-group{margin:4px 0}
+ .tier-step .form-group input{font-size:12px}
+ .tier-step .btn-submit,.tier-step .btn-outline{font-size:12px;padding:9px}
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}
 .kpi-card{background:#fff;padding:18px;border-radius:12px;border:1px solid var(--border);box-shadow:0 2px 6px rgba(0,0,0,0.03)}
 .kpi-title{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
@@ -515,7 +526,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div class="hero-account-card">
           <div>
-            <div class="acc-label" id="ovAccType">CHECKING ACCOUNT</div>
+            <div class="acc-label" id="ovAccType">SAVINGS ACCOUNT</div>
             <div style="font-size:14px;margin-top:4px;opacity:0.9">Account No: <strong id="ovMaskedNum">.... 4829</strong></div>
             <span class="acc-badge" id="ovStatus">ACTIVE</span>
           </div>
@@ -529,6 +540,16 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div class="acc-sub-num" id="ovAvailBal">$0.00</div>
             <div style="font-size:12px;opacity:0.8" id="ovPendingNote">$0.00 held in pending items</div>
           </div>
+        </div>
+        <div class="panel tier-panel" id="tierVerificationPanel">
+          <div class="panel-header"><h3>Account verification & transaction tier</h3><span id="tierCurrentBadge" class="status-pill st-pending">TIER 1</span></div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">New accounts start at Tier 1. Daily transaction limit: <strong id="tierDailyLimit">US$5,000</strong>. Local-currency equivalents are indicative reference conversions, not guaranteed execution rates.</p>
+          <div class="tier-progress-grid">
+            <div class="tier-step active" id="tierStep1"><strong>Tier 1 · Starter</strong><span>Available when your account is opened</span><b id="tierLimitLocal">Daily limit: US$5,000</b></div>
+            <div class="tier-step" id="tierStep2"><strong>Tier 2 · Address + face check</strong><span>Submit proof of address and complete a face-verification check.</span><div class="form-group"><label for="tierAddressFile">Proof of address (demo selection only)</label><input id="tierAddressFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><button type="button" class="btn-outline" onclick="runDemoFaceCheck()">Complete demo face check</button><p id="tierFaceStatus" class="auth-feedback">Face check not completed.</p><button type="button" class="btn-submit" onclick="submitTier2Demo()">Submit Tier 2 requirements</button></div>
+            <div class="tier-step" id="tierStep3"><strong>Tier 3 · Identity verification</strong><span>Submit government ID and complete three transactions on the same day.</span><div class="form-group"><label for="tierGovIdFile">Government ID (demo selection only)</label><input id="tierGovIdFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><p id="tierTxnCount" class="auth-feedback">Today's completed transactions: 0 / 3</p><button type="button" class="btn-submit" onclick="submitTier3Demo()">Submit Tier 3 requirements</button></div>
+          </div>
+          <p class="auth-feedback" style="margin-top:12px">DEMO ONLY: selected files are not uploaded or stored, and face verification is simulated. Do not submit real identity documents here. Real KYC requires a secure, compliant verification provider.</p>
         </div>
         <div class="kpi-grid">
           <div class="kpi-card"><div class="kpi-title">Total Deposits</div><div class="kpi-val" style="color:var(--success)" id="kpiDeposits">$0.00</div><div class="kpi-sub" style="color:var(--muted)">Recorded credits</div></div>
@@ -578,7 +599,7 @@ input:checked + .slider:before{transform:translateX(20px)}
 
       <!-- TAB 2: ACCOUNTS -->
       <div id="tab-accounts" class="hidden">
-        <div class="welcome-row"><div><h1>Your Accounts</h1><p style="font-size:13.5px;color:var(--muted)">Manage your Checking, Savings, and Business accounts.</p></div></div>
+        <div class="welcome-row"><div><h1>Your Accounts</h1><p style="font-size:13.5px;color:var(--muted)">Manage your Savings and Business accounts.</p></div></div>
         <div class="accounts-grid" id="accountsListGrid"></div>
         <div class="panel" style="margin-top:24px">
           <div class="panel-header"><h3 id="selectedAccountHistoryTitle">Account Transaction History</h3></div>
@@ -799,7 +820,6 @@ const BTC_WALLET_ADDRESS = "bc1qszzey2qlf2ak4vgwznr0v7slcaa2xyenr5k08a";
 const BTC_QR_URL = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(BTC_WALLET_ADDRESS)}`;
 
 const accountsData = [
-  { id: "ACC-CHK-9012", type: "Checking Account", maskedNumber: ".... 4829", currentBalance: 0.00, availableBalance: 0.00, currency: "USD", status: "Active" },
   { id: "ACC-SAV-4418", type: "Savings Account", maskedNumber: ".... 7193", currentBalance: 0.00, availableBalance: 0.00, currency: "USD", status: "Active" },
   { id: "ACC-BIZ-8830", type: "Business Account", maskedNumber: ".... 2054", currentBalance: 0.00, availableBalance: 0.00, currency: "USD", status: "Active" }
 ];
@@ -826,9 +846,62 @@ let transactionsData = [];
 let issuedCards = [];
 let selectedCardIndex = 0;
 let pendingRegistrationEmail = null;
+const TIER_FX_PER_USD = { USD:1, EUR:0.94306, GBP:0.78595, CAD:1.4417, NGN:1392.09, AED:3.6725, SGD:1.302, CHF:0.86941, JPY:162.62, AUD:1.5423, ZAR:17.9671 };
+let demoFaceCheckComplete = false;
+let demoTierLevel = Number(localStorage.getItem("hc_demo_tier") || "1");
 let supportMessages = [
   { sender: "bot", text: "Hello! Welcome to HAVENCORE FINANCE Client Support. How can we assist you today?" }
 ];
+
+
+function toUSD(amount, currency) { return Number(amount) / (TIER_FX_PER_USD[currency] || 1); }
+function formatLimitForCurrency(usdAmount, currency) {
+  const value = usdAmount * (TIER_FX_PER_USD[currency] || 1);
+  const symbols = {USD:"$",EUR:"€",GBP:"£",CAD:"C$",NGN:"₦",AED:"AED ",SGD:"S$",CHF:"CHF ",JPY:"¥",AUD:"A$",ZAR:"R"};
+  return (symbols[currency] || currency+" ") + value.toLocaleString("en-US",{maximumFractionDigits:2});
+}
+function getTodayTransferTotalUSD() {
+  const today = new Date().toISOString().slice(0,10);
+  return transactionsData.filter(tx => tx.type === "Transfer" && tx.status === "Completed" && tx.date === today)
+    .reduce((sum,tx) => sum + toUSD(Math.abs(Number(tx.amount)||0),tx.currency||"USD"),0);
+}
+function getTodayCompletedTransactionCount() {
+  const today = new Date().toISOString().slice(0,10);
+  return transactionsData.filter(tx => tx.status === "Completed" && tx.date === today).length;
+}
+function renderTierPanel() {
+  const badge = document.getElementById("tierCurrentBadge");
+  if (!badge) return;
+  badge.textContent = "TIER " + demoTierLevel;
+  document.getElementById("tierStep1").classList.toggle("active",demoTierLevel >= 1);
+  document.getElementById("tierStep2").classList.toggle("active",demoTierLevel >= 2);
+  document.getElementById("tierStep3").classList.toggle("active",demoTierLevel >= 3);
+  document.getElementById("tierLimitLocal").textContent = "Daily limit: " + formatLimitForCurrency(5000,activeRegion.currency) + " ("+activeRegion.currency+")";
+  document.getElementById("tierTxnCount").textContent = "Today's completed transactions: " + Math.min(3,getTodayCompletedTransactionCount()) + " / 3";
+  document.getElementById("tierFaceStatus").textContent = demoFaceCheckComplete ? "Demo face check completed." : "Face check not completed.";
+  document.getElementById("tierAddressFile").disabled = demoTierLevel >= 2;
+  document.getElementById("tierGovIdFile").disabled = demoTierLevel >= 3;
+}
+function runDemoFaceCheck() {
+  demoFaceCheckComplete = true; renderTierPanel();
+  alert("Demo face check marked complete. No camera image or biometric data was captured.");
+}
+function submitTier2Demo() {
+  const file = document.getElementById("tierAddressFile").files[0];
+  if (!file) { alert("Select a proof-of-address file to complete this demo step."); return; }
+  if (!demoFaceCheckComplete) { alert("Complete the demo face check first."); return; }
+  demoTierLevel = Math.max(demoTierLevel,2);
+  localStorage.setItem("hc_demo_tier",String(demoTierLevel)); renderTierPanel();
+  alert("Demo Tier 2 unlocked. The selected file was not uploaded or saved.");
+}
+function submitTier3Demo() {
+  const file = document.getElementById("tierGovIdFile").files[0];
+  if (!file) { alert("Select a government ID file to complete this demo step."); return; }
+  const completed = getTodayCompletedTransactionCount();
+  if (completed < 3) { alert("Complete three transactions today first. Current count: "+completed+" / 3."); return; }
+  demoTierLevel = 3; localStorage.setItem("hc_demo_tier",String(demoTierLevel)); renderTierPanel();
+  alert("Demo Tier 3 unlocked. The selected file was not uploaded or saved.");
+}
 
 function fmtMoney(num, curr = activeRegion.currency, sym = activeRegion.symbol) {
   const abs = Math.abs(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1103,6 +1176,7 @@ function applyUserToUI(fullName, email) {
 // ==================== DASHBOARD LOGIC ====================
 function initDashboard() {
   applyRegionDisplay();
+  renderTierPanel();
   renderOverviewAccountTabs();
   updateOverviewCards();
   renderAccountsTab();
@@ -1219,6 +1293,12 @@ function previewTransfer(e) {
   const amount = parseFloat(document.getElementById("tfAmount").value);
   const currency = document.getElementById("tfCurrency").value;
   const desc = document.getElementById("tfDesc").value.trim();
+  const dailyUsed = getTodayTransferTotalUSD();
+  const amountUSD = toUSD(amount, currency);
+  if (dailyUsed + amountUSD > 5000) {
+    alert(`Tier 1 daily transaction limit is ${formatLimitForCurrency(5000, currency)} (${currency}), equivalent to US$5,000. You have ${formatLimitForCurrency(Math.max(0, 5000 - dailyUsed), currency)} remaining today.`);
+    return;
+  }
   if (amount > acc.availableBalance) {
     alert("Insufficient available balance in the selected account.");
     return;
@@ -1241,6 +1321,7 @@ function executeTransfer() {
     id: txnId, accountId: acc.id, date: nowStr, type: "Transfer", desc, party: recipient,
     amount: -amount, currency, status: "Completed", balanceAfter: acc.currentBalance
   });
+  renderTierPanel();
 
   document.getElementById("rcpDate").textContent = new Date().toLocaleString();
   document.getElementById("rcpId").textContent = txnId;
