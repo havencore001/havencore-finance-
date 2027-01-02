@@ -115,6 +115,14 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:6px 0;font-size:14
   #dashboardPage .fullscreen-body{padding:16px;min-height:calc(100dvh - 180px)}
  }
 
+
+ #dashboardPage .support-fullscreen-box{height:calc(100dvh - 230px);min-height:360px;max-height:none;width:100%;border-radius:14px}
+ #dashboardPage #fullScreenActionView{width:100%;min-height:calc(100dvh - 90px)}
+ #dashboardPage .fullscreen-body{width:100%;min-height:calc(100dvh - 190px)}
+ #dashboardPage .support-fs-messages{min-height:220px}
+ #dashboardPage .support-fs-input{position:sticky;bottom:0}
+ #dashboardPage .dash-header-right .notif-bell{display:none}
+
 /* DASHBOARD */
 #dashboardPage{background:var(--bg);min-height:100vh}
 .dash-header{background:#fff;padding:12px 3%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:10px}
@@ -503,11 +511,12 @@ input:checked + .slider:before{transform:translateX(20px)}
           <button onclick="dashboardMenuGo('transactions')">Transactions</button>
           <button onclick="dashboardMenuGo('profile')">Profile &amp; Security</button>
           <button onclick="dashboardMenuGo('support')">Contact Support</button>
-          <button onclick="dashboardMenuGo('tiers')">Verification Tiers</button>
+          <button onclick="dashboardMenuGo('tiers')">Upgrade Tier</button>
+          <button onclick="dashboardMenuGo('notifications')">Notifications</button>
         </nav>
       </div>
       <div style="position:relative">
-        <div class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-count hidden" id="notifCount">0</span></div>
+        <!-- Notifications are available inside the three-dot menu -->
         <div id="notifDropdown" class="notif-dropdown">
           <div style="padding:12px 15px;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
             <span>Notifications</span>
@@ -568,7 +577,8 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="font-size:12px;opacity:0.8" id="ovPendingNote">$0.00 held in pending items</div>
           </div>
         </div>
-        <div class="panel tier-panel" id="tierVerificationPanel">
+        <div id="tierPanelHomePlaceholder"></div>
+        <div class="panel tier-panel hidden" id="tierVerificationPanel">
           <div class="panel-header"><h3>Account verification & transaction tier</h3><span id="tierCurrentBadge" class="status-pill st-pending">TIER 1</span></div>
           <p style="font-size:13px;color:var(--muted);margin-bottom:14px">New accounts start at Tier 1. Daily transaction limit: <strong id="tierDailyLimit">US$5,000</strong>. Local-currency equivalents are indicative reference conversions, not guaranteed execution rates.</p>
           <div class="tier-progress-grid">
@@ -1420,17 +1430,21 @@ function exportTransactionsCSV() {
 
 function hideAllDashboardViews() {
   ["overview","accounts","transfers","transactions","profile"].forEach(t => {
-    document.getElementById(`tab-${t}`).classList.add("hidden");
-    document.getElementById(`nav-${t}`).classList.remove("active");
+    const tab=document.getElementById(`tab-${t}`);
+    const nav=document.getElementById(`nav-${t}`);
+    if(tab) tab.classList.add("hidden");
+    if(nav) nav.classList.remove("active");
   });
-  document.getElementById("nav-support").classList.remove("active");
   document.getElementById("fullScreenActionView").classList.add("hidden");
 }
 
 function switchDashTab(tabName) {
   hideAllDashboardViews();
-  document.getElementById(`tab-${tabName}`).classList.remove("hidden");
-  document.getElementById(`nav-${tabName}`).classList.add("active");
+  if(tabName==="overview") restoreTierPanelHome();
+  const tab=document.getElementById(`tab-${tabName}`);
+  if(tab) tab.classList.remove("hidden");
+  const nav=document.getElementById(`nav-${tabName}`);
+  if(nav) nav.classList.add("active");
   window.scrollTo(0, 0);
 }
 
@@ -1480,8 +1494,14 @@ function openFullScreenAction(type) {
     title.textContent = "Card Center";
     subtitle.textContent = "Apply for a Virtual or Physical card.";
     renderCardCenterView(body);
+  } else if (type === "tiers") {
+    title.textContent = "Upgrade Tier";
+    subtitle.textContent = "Review your account tier and demo verification requirements.";
+    const tierPanel=document.getElementById("tierVerificationPanel");
+    body.appendChild(tierPanel);
+    tierPanel.classList.remove("hidden");
+    renderTierPanel();
   } else if (type === "support") {
-    document.getElementById("nav-support").classList.add("active");
     title.textContent = "HAVENCORE FINANCE Client Support";
     subtitle.textContent = "Full-screen live support desk.";
     body.innerHTML = `<div class="support-fullscreen-box">
@@ -1706,15 +1726,20 @@ function toggleDashMenu() {
   menu.classList.toggle("hidden");
   button.setAttribute("aria-expanded",String(!menu.classList.contains("hidden")));
 }
+function restoreTierPanelHome() {
+  const panel=document.getElementById("tierVerificationPanel");
+  const slot=document.getElementById("tierPanelHomePlaceholder");
+  if(panel && slot && panel.parentElement!==slot.parentElement) {
+    slot.parentElement.insertBefore(panel,slot.nextSibling);
+    panel.classList.add("hidden");
+  }
+}
 function dashboardMenuGo(item) {
   document.getElementById("dashMenu").classList.add("hidden");
   document.querySelector(".dash-menu-button").setAttribute("aria-expanded","false");
   if (item === "support") { openFullScreenAction("support"); return; }
-  if (item === "tiers") {
-    switchDashTab("overview");
-    document.getElementById("tierVerificationPanel").scrollIntoView({behavior:"smooth",block:"start"});
-    return;
-  }
+  if (item === "tiers") { openFullScreenAction("tiers"); return; }
+  if (item === "notifications") { toggleNotifs(); return; }
   switchDashTab(item);
 }
 function addTransactionNotification(kind, amount, currency, counterparty) {
@@ -1735,7 +1760,12 @@ function addTransactionNotification(kind, amount, currency, counterparty) {
   count.classList.remove("hidden");
   count.style.display = "flex";
 }
-function toggleNotifs() { document.getElementById("notifDropdown").classList.toggle("active"); }
+function toggleNotifs() {
+  const dropdown=document.getElementById("notifDropdown");
+  dropdown.classList.toggle("active");
+  document.getElementById("dashMenu").classList.add("hidden");
+  document.querySelector(".dash-menu-button").setAttribute("aria-expanded","false");
+}
 function markAllRead() {
   document.getElementById("notifCount").style.display = "none";
   document.getElementById("notifList").innerHTML = '<div class="notif-item" data-empty-notifs style="color:var(--muted);text-align:center">No transaction notifications yet.</div>';
