@@ -765,13 +765,13 @@ input:checked + .slider:before{transform:translateX(20px)}
       <!-- TAB 3: MONEY TRANSFERS -->
       <div id="tab-transfers" class="hidden">
         <div style="display:flex;justify-content:flex-start;margin-bottom:14px"><button type="button" class="btn-outline" onclick="returnToMobileHome()">← Back to Home</button></div>
-        <div class="welcome-row"><div><h1>Money Transfers</h1><p style="font-size:13.5px;color:var(--muted)">Choose an internal HAVENCORE demo transfer or an international wire transfer demo.</p></div></div>
+        <div class="welcome-row"><div><h1>Money Transfers</h1><p style="font-size:13.5px;color:var(--muted)">Choose an internal HAVENCORE transfer or an international wire transfer.</p></div></div>
         <div class="two-col">
           <div class="panel">
             <h3 style="color:var(--navy);margin-bottom:16px">Initiate Transfer</h3>
             <form onsubmit="previewTransfer(event)">
               <div class="form-group"><label>Transfer Type</label><select id="tfTransferType" onchange="updateTransferTypeFields()"><option value="internal">Internal HAVENCORE Transfer</option><option value="international">International Wire Transfer</option></select></div>
-              <div class="form-group"><label>From Account</label><select id="tfFromAccount"></select></div>
+              <div class="form-group"><label for="tfFromAccount">From Account</label><select id="tfFromAccount" name="fromAccount" required onchange="updateTransferAccountSummary()" style="width:100%;min-height:48px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172554"><option value="">Loading accounts...</option></select><small id="tfFromAccountSummary" style="display:block;margin-top:7px;color:var(--muted)">Choose the account you want to transfer from.</small></div>
               <div class="form-group"><label>Recipient Full Name / Company</label><input type="text" id="tfRecipient" placeholder="Recipient name" required></div>
               <div class="form-group"><label id="tfRecipientIdLabel">Recipient HAVENCORE Receiving Number</label><input type="text" id="tfRecipAcc" placeholder="Enter HAVENCORE receiving number" required></div>
               <div class="form-group hidden" id="tfBankGroup"><label>Recipient Bank</label><input type="text" id="tfBank" placeholder="e.g., Barclays Bank PLC"></div>
@@ -780,7 +780,7 @@ input:checked + .slider:before{transform:translateX(20px)}
                 <div class="form-group"><label>Currency</label><select id="tfCurrency"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="NGN">NGN</option></select></div>
               </div>
               <div class="form-group"><label>Description / Reference</label><input type="text" id="tfDesc" placeholder="Payment reference" required></div>
-              <button type="submit" class="btn-submit">Review Demo Transfer</button>
+              <button type="submit" class="btn-submit">Review Transfer</button>
             </form>
           </div>
           <div class="panel">
@@ -1535,7 +1535,30 @@ function viewAccountLedger(accId, accType) {
 
 function populateTransferAccounts() {
   const sel = document.getElementById("tfFromAccount");
-  sel.innerHTML = accountsData.map((acc, i) => `<option value="${i}">${acc.type} (${acc.maskedNumber}) - Avail: ${fmtPlainAmount(acc.availableBalance)}</option>`).join("");
+  if (!sel) return;
+  const previous = sel.value;
+  if (!Array.isArray(accountsData) || accountsData.length === 0) {
+    sel.innerHTML = `<option value="">No accounts available</option>`;
+    sel.disabled = true;
+    updateTransferAccountSummary();
+    return;
+  }
+  sel.disabled = false;
+  sel.innerHTML = accountsData.map((acc, i) => `<option value="${i}">${safeText(acc.type)} (${safeText(acc.maskedNumber)}) — Available: ${fmtPlainAmount(acc.availableBalance)} ${activeRegion.currency}</option>`).join("");
+  if (previous !== "" && Number.isInteger(Number(previous)) && accountsData[Number(previous)]) sel.value = previous;
+  else sel.selectedIndex = 0;
+  updateTransferAccountSummary();
+}
+
+function updateTransferAccountSummary() {
+  const sel = document.getElementById("tfFromAccount");
+  const summary = document.getElementById("tfFromAccountSummary");
+  if (!sel || !summary) return;
+  const index = Number(sel.value);
+  const acc = sel.value !== "" ? accountsData[index] : null;
+  summary.textContent = acc
+    ? `Selected: ${acc.type} (${acc.maskedNumber}) · Available balance: ${fmtPlainAmount(acc.availableBalance)} ${activeRegion.currency}`
+    : "No account is currently available to transfer from.";
 }
 
 function updateTransferTypeFields() {
@@ -1559,9 +1582,10 @@ function updateTransferTypeFields() {
 function previewTransfer(e) {
   e.preventDefault();
   const transferType = document.getElementById("tfTransferType")?.value || "internal";
-  const accIdx = parseInt(document.getElementById("tfFromAccount").value, 10);
-  const acc = accountsData[accIdx];
-  if (!acc) { alert("Please select a valid source account."); return; }
+  const sourceSelect = document.getElementById("tfFromAccount");
+  const accIdx = sourceSelect && sourceSelect.value !== "" ? Number(sourceSelect.value) : NaN;
+  const acc = Number.isInteger(accIdx) && accIdx >= 0 ? accountsData[accIdx] : null;
+  if (!acc) { alert("Please choose an available From Account before continuing."); sourceSelect?.focus(); return; }
   const recipient = document.getElementById("tfRecipient").value.trim();
   const recipAcc = document.getElementById("tfRecipAcc").value.trim();
   const bank = transferType === "international" ? document.getElementById("tfBank").value.trim() : "HAVENCORE FINANCE";
@@ -1685,6 +1709,7 @@ function switchDashTab(tabName) {
   if(tabName==="overview") restoreTierPanelHome();
   const tab=document.getElementById(`tab-${tabName}`);
   if(tab) tab.classList.remove("hidden");
+  if(tabName === "transfers") populateTransferAccounts();
   const nav=document.getElementById(`nav-${tabName}`);
   if(nav) nav.classList.add("active");
   window.scrollTo(0, 0);
@@ -1768,15 +1793,14 @@ function openFullScreenAction(type) {
         <div class="receipt-row"><span>From:</span><strong>${acc.type} (${acc.maskedNumber})</strong></div>
         <div class="receipt-row"><span>Recipient:</span><strong>${safeText(p.recipient)}</strong></div>
         <div class="receipt-row"><span>Account:</span><span>${safeText(p.recipAcc)}</span></div>
-        <div class="receipt-row"><span>Transfer Type:</span><span>${p.transferType === "internal" ? "Internal HAVENCORE demo" : "International wire demo"}</span></div>
+        <div class="receipt-row"><span>Transfer Type:</span><span>${p.transferType === "internal" ? "Internal HAVENCORE transfer" : "International wire transfer"}</span></div>
         <div class="receipt-row"><span>Bank / Network:</span><span>${safeText(p.bank)}</span></div>
-        <p class="fee-note">Demo preview only. No funds will move through this website.</p>
         <div class="receipt-row"><span>Reference:</span><span>${safeText(p.desc)}</span></div>
         <div class="receipt-row" style="border:none;font-size:17px;padding-top:12px"><span>Amount:</span><strong>${activeRegion.symbol}${p.amount.toFixed(2)} ${p.currency}</strong></div>
       </div>
       <div style="display:flex;gap:12px">
         <button class="btn-outline" style="flex:1" onclick="pendingTransferPayload=null;switchDashTab('transfers');">Cancel</button>
-        <button class="btn-primary" style="flex:1" onclick="executeTransfer()">Record Demo Transfer</button>
+        <button class="btn-primary" style="flex:1" onclick="executeTransfer()">Record Transfer</button>
       </div></div>`;
   }
   window.scrollTo(0, 0);
