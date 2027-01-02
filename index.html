@@ -913,6 +913,19 @@ input:checked + .slider:before{transform:translateX(20px)}
       </div>
     </div>
     <div class="ha-card">
+      <h3>Find Customer by Special Receiving Number</h3>
+      <p class="ha-muted">Enter the customer's HAVENCORE special receiving number to identify the customer and locate their account. This lookup is available to authorized administrators only.</p>
+      <div class="ha-field"><label>Customer Special Number</label><input id="haSpecialNumber" type="text" autocomplete="off" placeholder="Example: HC-123456789012"></div>
+      <button class="ha-btn" type="button" onclick="haFindAccountBySpecialNumber()">Find Customer Account</button>
+      <p id="haFindAccountMessage" class="ha-message" aria-live="polite"></p>
+      <div class="ha-table-scroll">
+        <table class="ha-table">
+          <thead><tr><th>Customer Name</th><th>Email</th><th>Special Number</th><th>Account ID</th><th>Currency</th><th>Balance</th><th>Action</th></tr></thead>
+          <tbody id="haFoundAccount"><tr><td colspan="7">No customer searched yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ha-card">
       <h3>Manual Account Adjustment</h3>
       <p class="ha-muted">Reason is optional. Every credit or debit is recorded in the administrator audit log.</p>
       <div class="ha-field"><label>Account ID</label><input id="haTargetAccount" placeholder="Paste customer account ID"></div>
@@ -2257,6 +2270,52 @@ async function haLoad() {
   } catch (err) {
     status.textContent = "Error: " + err.message;
   }
+}
+
+async function haFindAccountBySpecialNumber() {
+  const message = document.getElementById("haFindAccountMessage");
+  const results = document.getElementById("haFoundAccount");
+  const number = document.getElementById("haSpecialNumber").value.trim().toUpperCase();
+  message.textContent = "";
+  results.innerHTML = '<tr><td colspan="7">Searching...</td></tr>';
+  try {
+    await haIsAdmin();
+    if (!/^HC-\\d{12}$/.test(number)) {
+      throw new Error("Enter a valid HAVENCORE special number in the format HC- followed by 12 digits.");
+    }
+    const { data, error } = await supabaseClient.rpc("admin_find_account_by_receiving_number", {
+      p_receiving_number: number
+    });
+    if (error) throw error;
+    if (!data || data.length === 0) {
+      results.innerHTML = '<tr><td colspan="7">No customer account was found for that special number.</td></tr>';
+      message.textContent = "No matching customer account found.";
+      return;
+    }
+    results.innerHTML = data.map(row => {
+      const accountId = String(row.account_id || "");
+      const safeId = safeText(accountId);
+      return '<tr>' +
+        '<td>' + safeText(row.customer_name) + '</td>' +
+        '<td>' + safeText(row.customer_email) + '</td>' +
+        '<td>' + safeText(row.receiving_number) + '</td>' +
+        '<td>' + safeId + '</td>' +
+        '<td>' + safeText(row.currency) + '</td>' +
+        '<td>' + safeText(row.balance) + '</td>' +
+        '<td><button class="ha-btn" type="button" onclick="haUseFoundAccount(\\'' + safeId + '\\')">Use this account</button></td>' +
+      '</tr>';
+    }).join("");
+    message.textContent = data.length + " matching account(s) found. Confirm the customer's name and email before selecting an account.";
+  } catch (err) {
+    results.innerHTML = '<tr><td colspan="7">Search failed.</td></tr>';
+    message.textContent = "Search failed: " + err.message;
+  }
+}
+
+function haUseFoundAccount(accountId) {
+  document.getElementById("haTargetAccount").value = accountId;
+  document.getElementById("haAdjustmentMessage").textContent = "Account ID selected. Verify the customer and amount before submitting.";
+  document.getElementById("haTargetAccount").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 async function haAdjust() {
