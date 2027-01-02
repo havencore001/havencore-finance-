@@ -1206,6 +1206,12 @@ async function loadCustomerAccountsFromSupabase() {
     }
   } catch (err) {
     console.error("Could not load customer accounts from Supabase:", err);
+    const accountGrid = document.getElementById("accountsListGrid");
+    if (accountGrid) accountGrid.innerHTML = `<p class="error-message">Your account balance could not be loaded: ${safeText(err.message || "Please refresh and sign in again.")}</p>`;
+    const balanceEl = document.getElementById("ovCurrentBal");
+    if (balanceEl) balanceEl.textContent = "Unavailable";
+    const availableEl = document.getElementById("ovAvailBal");
+    if (availableEl) availableEl.textContent = "Unavailable";
   }
 }
 
@@ -1544,7 +1550,7 @@ function updateOverviewCards() {
   document.getElementById("ovStatus").textContent = acc.status.toUpperCase();
   document.getElementById("ovCurrentBal").textContent = fmtPlainAmount(acc.currentBalance);
   document.getElementById("ovAvailBal").textContent = fmtPlainAmount(acc.availableBalance);
-  document.querySelectorAll(".ovCurrency").forEach(el => el.textContent = activeRegion.currency);
+  document.querySelectorAll(".ovCurrency").forEach(el => el.textContent = acc.currency || activeRegion.currency);
 
   let totalDeposits = 0, totalWithdrawals = 0, totalTransfers = 0, totalPending = 0, pendingCount = 0;
   transactionsData.forEach(tx => {
@@ -1588,7 +1594,7 @@ function renderAccountsTab() {
       <div style="font-size:12px;color:var(--muted);margin-bottom:14px">ID: ${acc.id} • No: ${acc.maskedNumber}</div>
       <div style="margin-bottom:8px">
         <span style="font-size:12px;color:var(--muted)">Current Balance</span>
-        <div style="font-size:24px;font-weight:700;color:var(--navy)">${fmtPlainAmount(acc.currentBalance)} <span style="font-size:13px">${activeRegion.currency}</span></div>
+        <div style="font-size:24px;font-weight:700;color:var(--navy)">${fmtPlainAmount(acc.currentBalance)} <span style="font-size:13px">${acc.currency || activeRegion.currency}</span></div>
       </div>
       <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Available Balance: <strong>${fmtPlainAmount(acc.availableBalance)}</strong></div>
       <button class="btn-outline" style="width:100%" onclick="viewAccountLedger('${acc.id}','${acc.type}')">View Account History</button>
@@ -2326,8 +2332,8 @@ async function haLoad() {
     document.getElementById("haCustomerCount").textContent = customers.data.length;
     document.getElementById("haAccountCount").textContent = accounts.data.length;
     document.getElementById("haTransactionCount").textContent = transactions.data.length;
-    document.getElementById("haAccounts").innerHTML = accounts.data.map(a => `<tr><td>${safeText(a.user_id)}</td><td>${safeText(a.id)}</td><td>${safeText(a.currency)}</td><td>${safeText(a.balance)}</td></tr>`).join("") || '<tr><td colspan="4">No accounts found</td></tr>';
-    document.getElementById("haTransactions").innerHTML = transactions.data.map(t => `<tr><td>${safeText(t.id)}</td><td>${safeText(t.type)}</td><td>${safeText(t.amount)}</td><td>${safeText(t.status)}</td><td>${safeText(t.created_at)}</td></tr>`).join("") || '<tr><td colspan="5">No transactions found</td></tr>';
+    document.getElementById("haAccounts").innerHTML = accounts.data.map(a => `<tr><td>${safeText(a.user_id)}</td><td>${safeText(a.id)}</td><td>${safeText(a.currency_code)}</td><td>${safeText(a.balance)}</td></tr>`).join("") || '<tr><td colspan="4">No accounts found</td></tr>';
+    document.getElementById("haTransactions").innerHTML = transactions.data.map(t => `<tr><td>${safeText(t.id)}</td><td>${safeText(t.transaction_type)}</td><td>${safeText(t.amount)}</td><td>${safeText(t.status)}</td><td>${safeText(t.created_at)}</td></tr>`).join("") || '<tr><td colspan="5">No transactions found</td></tr>';
     document.getElementById("haAudit").innerHTML = audit.data.map(a => `<tr><td>${safeText(a.action)}</td><td>${safeText(a.amount)}</td><td>${safeText(a.reason)}</td><td>${safeText(a.created_at)}</td></tr>`).join("") || '<tr><td colspan="4">No audit records found</td></tr>';
     status.textContent = "Administrator verified. Records loaded.";
   } catch (err) {
