@@ -772,8 +772,8 @@ input:checked + .slider:before{transform:translateX(20px)}
             <form onsubmit="previewTransfer(event)">
               <div class="form-group"><label>Transfer Type</label><select id="tfTransferType" onchange="updateTransferTypeFields()"><option value="internal">Internal HAVENCORE Transfer</option><option value="international">International Wire Transfer</option></select></div>
               <div class="form-group"><label for="tfFromAccount">From Account</label><select id="tfFromAccount" name="fromAccount" required onchange="updateTransferAccountSummary()" style="width:100%;min-height:48px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172554"><option value="">Loading accounts...</option></select><small id="tfFromAccountSummary" style="display:block;margin-top:7px;color:var(--muted)">Choose the account you want to transfer from.</small></div>
-              <div class="form-group hidden" id="tfRecipientNameGroup"><label for="tfRecipient">Recipient Name</label><input type="text" id="tfRecipient" placeholder="Enter recipient name as supplied by their bank" readonly><small id="tfRecipientLookupStatus" style="display:block;margin-top:7px;color:var(--muted)">For international wires, enter the beneficiary name exactly as provided by their bank.</small></div>
-              <div class="form-group"><label id="tfRecipientIdLabel" for="tfRecipAcc">Recipient HAVENCORE Receiving Number</label><input type="text" id="tfRecipAcc" placeholder="Enter HAVENCORE receiving number" required autocomplete="off" oninput="lookupTransferRecipient()"></div>
+              <div class="form-group hidden" id="tfRecipientNameGroup"><label for="tfRecipient">Recipient Name</label><input type="text" id="tfRecipient" placeholder="Enter recipient name as supplied by their bank" readonly></div>
+              <div class="form-group"><label id="tfRecipientIdLabel" for="tfRecipAcc">Recipient HAVENCORE Receiving Number</label><input type="text" id="tfRecipAcc" placeholder="Enter HAVENCORE receiving number" required autocomplete="off" oninput="lookupTransferRecipient()"><small id="tfRecipientLookupStatus" style="display:block;margin-top:7px;color:var(--muted)">Enter a receiving number to identify the account owner.</small></div>
               <div class="form-group hidden" id="tfBankGroup"><label>Recipient Bank</label><input type="text" id="tfBank" placeholder="e.g., Barclays Bank PLC"></div>
               <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
                 <div class="form-group"><label>Amount</label><input type="number" id="tfAmount" min="0.01" step="0.01" placeholder="0.00" required></div>
@@ -1587,7 +1587,7 @@ async function lookupTransferRecipient() {
       if (numberInput.value.trim().toUpperCase() !== number) return;
       nameInput.value = recipient.full_name;
       transferRecipientLookupValue = number;
-      if (status) status.textContent = "Recipient found. Check the name before continuing.";
+      if (status) status.textContent = "Recipient found: " + recipient.full_name;
     } catch (err) {
       nameInput.value = "";
       if (status) status.textContent = err.message || "Recipient lookup failed. Check the receiving number.";
@@ -1611,7 +1611,7 @@ function updateTransferTypeFields() {
     if (label) label.textContent = "Recipient IBAN / Account Number";
     if (recipientInput) recipientInput.placeholder = "Enter recipient IBAN or account number";
     if (nameInput) { nameInput.readOnly = false; nameInput.value = ""; nameInput.placeholder = "Enter recipient name as supplied by their bank"; }
-    if (status) status.textContent = "For international wires, enter the beneficiary name exactly as provided by their bank.";
+    if (status) status.textContent = "Enter the beneficiary name exactly as provided by their bank.";
   } else {
     recipientNameGroup?.classList.add("hidden");
     bankGroup?.classList.add("hidden");
