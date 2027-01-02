@@ -862,6 +862,20 @@ input:checked + .slider:before{transform:translateX(20px)}
   </main>
 </section>
 
+<!-- Hide the opening splash as soon as the document is ready; do not wait for images or other assets. -->
+<script>
+(function () {
+  const hideSplash = () => document.getElementById("loginLoadingScreen")?.classList.add("hidden");
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(hideSplash, 1200), { once: true });
+  } else {
+    setTimeout(hideSplash, 1200);
+  }
+  // Safety fallback in case another script or resource stalls.
+  setTimeout(hideSplash, 5000);
+})();
+</script>
+
 <!-- 1. LOAD SUPABASE ONCE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -880,10 +894,6 @@ const supabaseClient = window.supabase.createClient(
     }
   }
 );
-
-window.addEventListener("load", () => {
-  setTimeout(() => document.getElementById("loginLoadingScreen")?.classList.add("hidden"), 3000);
-});
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === "INITIAL_SESSION" && session?.user) {
@@ -1249,7 +1259,7 @@ async function handleLogin(event) {
   }
 }
 
-async async function handleLogout() {
+async function handleLogout() {
   const { error } = await supabaseClient.auth.signOut();
   if (error) {
     alert("Unable to log out right now. Please try again.");
