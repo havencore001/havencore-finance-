@@ -1601,7 +1601,7 @@ async function lookupTransferRecipient() {
     if (status) status.textContent = "Enter a HAVENCORE receiving number to identify the account owner.";
     return;
   }
-  if (!/^HC-\\d{12}$/.test(number)) {
+  if (!/^HC-\d{12}$/.test(number)) {
     if (status) status.textContent = "Enter the complete receiving number (HC- followed by 12 digits).";
     return;
   }
