@@ -2302,9 +2302,12 @@ async function haFindAccountBySpecialNumber() {
         '<td>' + safeId + '</td>' +
         '<td>' + safeText(row.currency) + '</td>' +
         '<td>' + safeText(row.balance) + '</td>' +
-        '<td><button class="ha-btn" type="button" onclick="haUseFoundAccount(\\'' + safeId + '\\')">Use this account</button></td>' +
+        '<td><button class="ha-btn" type="button" data-ha-account-id="' + safeId + '">Use this account</button></td>' +
       '</tr>';
     }).join("");
+    results.querySelectorAll("[data-ha-account-id]").forEach(button => {
+      button.addEventListener("click", () => haUseFoundAccount(button.dataset.haAccountId));
+    });
     message.textContent = data.length + " matching account(s) found. Confirm the customer's name and email before selecting an account.";
   } catch (err) {
     results.innerHTML = '<tr><td colspan="7">Search failed.</td></tr>';
