@@ -667,6 +667,16 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="font-size:12px;opacity:0.8" id="ovPendingNote">$0.00 held in pending items</div>
           </div>
         </div>
+        <div class="panel" id="hcReceivingNumberPanel" style="margin:16px 0;border:1px solid #dbeafe">
+          <div class="panel-header"><h3>HAVENCORE Receiving Number</h3><span class="status-pill st-completed">Your unique ID</span></div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Share this number with another HAVENCORE FINANCE customer so they can identify your account for an internal transfer.</p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong id="hcReceivingNumber" style="font-size:22px;letter-spacing:1.5px;color:var(--navy)">Loading...</strong>
+            <button type="button" class="btn-outline" onclick="copyHcReceivingNumber()">Copy number</button>
+          </div>
+          <p id="hcReceivingNumberStatus" class="auth-feedback" style="margin-top:8px">Loading your secure receiving number...</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:8px">Internal demo identifier only. It is not a bank account number and cannot receive transfers from other banks.</p>
+        </div>
         <div id="tierPanelHomePlaceholder"></div>
         <div class="panel tier-panel hidden" id="tierVerificationPanel">
           <div class="panel-header"><h3>Account verification & transaction tier</h3><span id="tierCurrentBadge" class="status-pill st-pending">TIER 1</span></div>
@@ -1353,6 +1363,7 @@ function updateTimeGreeting() {
 }
 
 function initDashboard() {
+  loadHcReceivingNumber();
   updateTimeGreeting();
   applyRegionDisplay();
   renderTierPanel();
@@ -1361,6 +1372,40 @@ function initDashboard() {
   renderAccountsTab();
   populateTransferAccounts();
   renderTransactionsTable(1);
+}
+
+async function loadHcReceivingNumber() {
+  const numberEl = document.getElementById("hcReceivingNumber");
+  const statusEl = document.getElementById("hcReceivingNumberStatus");
+  if (!numberEl || !statusEl) return;
+  numberEl.textContent = "Loading...";
+  statusEl.textContent = "Loading your secure receiving number...";
+  try {
+    const { data, error } = await supabaseClient.rpc("hc_get_my_receiving_number");
+    if (error) throw error;
+    const number = typeof data === "string" ? data : data?.receiving_number;
+    if (!number) throw new Error("No receiving number was returned. Run the HAVENCORE receiving-number SQL setup first.");
+    window.hcMyReceivingNumber = number;
+    numberEl.textContent = number;
+    statusEl.textContent = "Your unique HAVENCORE receiving number is ready.";
+  } catch (err) {
+    numberEl.textContent = "Not set up";
+    statusEl.textContent = "Setup needed: " + (err.message || "Could not load receiving number.");
+  }
+}
+
+async function copyHcReceivingNumber() {
+  const number = window.hcMyReceivingNumber;
+  if (!number) {
+    alert("Your receiving number is not available yet. Complete the Supabase setup first.");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(number);
+    document.getElementById("hcReceivingNumberStatus").textContent = "Receiving number copied.";
+  } catch (err) {
+    alert("Copy is unavailable in this browser. Please select and copy the number manually.");
+  }
 }
 
 function applyRegionDisplay() {
