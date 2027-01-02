@@ -1100,9 +1100,13 @@ function fmtMoney(num, curr = activeRegion.currency, sym = activeRegion.symbol) 
   const abs = Math.abs(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return `${num < 0 ? "-" : ""}${sym}${abs} ${curr}`;
 }
-function fmtPlainAmount(num) {
-  const abs = Math.abs(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${num < 0 ? "-" : ""}${activeRegion.symbol}${abs}`;
+function currencySymbol(curr) {
+  return ({ EUR: "€", USD: "$", GBP: "£", NGN: "₦", CHF: "CHF ", CAD: "C$", AUD: "A$", JPY: "¥" })[String(curr || "").toUpperCase()] || (String(curr || activeRegion.currency) + " ");
+}
+function fmtPlainAmount(num, curr = activeRegion.currency) {
+  const value = Number(num || 0);
+  const abs = Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${value < 0 ? "-" : ""}${currencySymbol(curr)}${abs}`;
 }
 function statusPill(status) {
   const map = { Completed: "st-completed", Pending: "st-pending", Failed: "st-failed", Reversed: "st-reversed" };
@@ -1158,7 +1162,7 @@ async function loadCustomerAccountsFromSupabase() {
     const { data: userResult, error: userError } = await supabaseClient.auth.getUser();
     if (userError) throw userError;
     const user = userResult?.user;
-    if (!user) return;
+    if (!user) throw new Error("Please sign in again to load your account balance.");
 
     const { data: rows, error } = await supabaseClient
       .from("accounts")
@@ -1167,18 +1171,22 @@ async function loadCustomerAccountsFromSupabase() {
       .order("created_at", { ascending: true });
     if (error) throw error;
 
-    if (Array.isArray(rows) && rows.length) {
-      accountsData = rows.map(row => ({
-        id: row.id,
-        type: row.account_type || "Account",
-        maskedNumber: ".... " + String(row.account_number || "").slice(-4),
-        currentBalance: Number(row.balance || 0),
-        availableBalance: Number(row.balance || 0),
-        currency: row.currency_code || "EUR",
-        status: row.status ? String(row.status).charAt(0).toUpperCase() + String(row.status).slice(1) : "Active"
-      }));
+    // Always replace the displayed accounts with the latest database result.
+    // Never leave stale demo balances on screen when Supabase returns no rows.
+    accountsData = (rows || []).map(row => ({
+      id: row.id,
+      type: row.account_type || "Account",
+      maskedNumber: ".... " + String(row.account_number || "").slice(-4),
+      currentBalance: Number(row.balance || 0),
+      availableBalance: Number(row.balance || 0),
+      currency: String(row.currency_code || "EUR").toUpperCase(),
+      status: row.status ? String(row.status).charAt(0).toUpperCase() + String(row.status).slice(1) : "Active"
+    }));
+    activeAccountIndex = Math.min(activeAccountIndex, Math.max(0, accountsData.length - 1));
+    transactionsData = [];
 
-      const accountIds = rows.map(row => row.id);
+    if (accountsData.length) {
+      const accountIds = accountsData.map(row => row.id);
       const { data: txRows, error: txError } = await supabaseClient
         .from("transactions")
         .select("id,account_id,reference,transaction_type,amount,currency_code,description,status,created_at")
@@ -1198,7 +1206,7 @@ async function loadCustomerAccountsFromSupabase() {
           desc: tx.description || tx.reference || "Account activity",
           party: "",
           amount: type === "withdrawal" ? -amount : amount,
-          currency: tx.currency_code || "EUR",
+          currency: String(tx.currency_code || "EUR").toUpperCase(),
           status: String(tx.status || "pending").charAt(0).toUpperCase() + String(tx.status || "pending").slice(1),
           balanceAfter: null
         };
@@ -1206,12 +1214,7 @@ async function loadCustomerAccountsFromSupabase() {
     }
   } catch (err) {
     console.error("Could not load customer accounts from Supabase:", err);
-    const accountGrid = document.getElementById("accountsListGrid");
-    if (accountGrid) accountGrid.innerHTML = `<p class="error-message">Your account balance could not be loaded: ${safeText(err.message || "Please refresh and sign in again.")}</p>`;
-    const balanceEl = document.getElementById("ovCurrentBal");
-    if (balanceEl) balanceEl.textContent = "Unavailable";
-    const availableEl = document.getElementById("ovAvailBal");
-    if (availableEl) availableEl.textContent = "Unavailable";
+    throw err;
   }
 }
 
@@ -1523,7 +1526,7 @@ async function copyHcReceivingNumber() {
 }
 
 function applyRegionDisplay() {
-  accountsData.forEach(acc => { acc.currency = activeRegion.currency; });
+  // Region preference must not overwrite the currency stored on each account.
   document.getElementById("regionBadge").textContent = `${activeRegion.lang} / ${activeRegion.currency} (${activeRegion.symbol.trim()} ${activeRegion.country})`;
   document.getElementById("welcomeSubtitle").textContent = `Global financial summary • Language: ${activeRegion.lang} • Currency: ${activeRegion.currency} • Country: ${activeRegion.country}`;
 }
@@ -1545,11 +1548,21 @@ function selectActiveAccount(idx) {
 
 function updateOverviewCards() {
   const acc = accountsData[activeAccountIndex];
+  if (!acc) {
+    document.getElementById("ovAccType").textContent = "NO ACCOUNT";
+    document.getElementById("ovMaskedNum").textContent = "—";
+    document.getElementById("ovStatus").textContent = "UNAVAILABLE";
+    document.getElementById("ovCurrentBal").textContent = "No account record";
+    document.getElementById("ovAvailBal").textContent = "No account record";
+    document.querySelectorAll(".ovCurrency").forEach(el => el.textContent = "—");
+    document.getElementById("overviewTxBody").innerHTML = '<tr><td colspan="6" style="text-align:center">No account records are linked to this login.</td></tr>';
+    return;
+  }
   document.getElementById("ovAccType").textContent = acc.type.toUpperCase();
   document.getElementById("ovMaskedNum").textContent = acc.maskedNumber;
   document.getElementById("ovStatus").textContent = acc.status.toUpperCase();
-  document.getElementById("ovCurrentBal").textContent = fmtPlainAmount(acc.currentBalance);
-  document.getElementById("ovAvailBal").textContent = fmtPlainAmount(acc.availableBalance);
+  document.getElementById("ovCurrentBal").textContent = fmtPlainAmount(acc.currentBalance, acc.currency);
+  document.getElementById("ovAvailBal").textContent = fmtPlainAmount(acc.availableBalance, acc.currency);
   document.querySelectorAll(".ovCurrency").forEach(el => el.textContent = acc.currency || activeRegion.currency);
 
   let totalDeposits = 0, totalWithdrawals = 0, totalTransfers = 0, totalPending = 0, pendingCount = 0;
@@ -1586,6 +1599,12 @@ function updateOverviewCards() {
 
 function renderAccountsTab() {
   const grid = document.getElementById("accountsListGrid");
+  if (!accountsData.length) {
+    grid.innerHTML = '<p class="error-message">No account records are linked to this signed-in customer.</p>';
+    document.getElementById("selectedAccountHistoryTitle").textContent = "Account Transaction History";
+    document.getElementById("accountSpecificTxBody").innerHTML = '<tr><td colspan="7">No account records available.</td></tr>';
+    return;
+  }
   grid.innerHTML = accountsData.map(acc => `
     <div class="acc-detail-card">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1594,9 +1613,9 @@ function renderAccountsTab() {
       <div style="font-size:12px;color:var(--muted);margin-bottom:14px">ID: ${acc.id} • No: ${acc.maskedNumber}</div>
       <div style="margin-bottom:8px">
         <span style="font-size:12px;color:var(--muted)">Current Balance</span>
-        <div style="font-size:24px;font-weight:700;color:var(--navy)">${fmtPlainAmount(acc.currentBalance)} <span style="font-size:13px">${acc.currency || activeRegion.currency}</span></div>
+        <div style="font-size:24px;font-weight:700;color:var(--navy)">${fmtPlainAmount(acc.currentBalance, acc.currency)} <span style="font-size:13px">${acc.currency || activeRegion.currency}</span></div>
       </div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Available Balance: <strong>${fmtPlainAmount(acc.availableBalance)}</strong></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Available Balance: <strong>${fmtPlainAmount(acc.availableBalance, acc.currency)}</strong></div>
       <button class="btn-outline" style="width:100%" onclick="viewAccountLedger('${acc.id}','${acc.type}')">View Account History</button>
     </div>`).join("");
   viewAccountLedger(accountsData[0].id, accountsData[0].type);
