@@ -1564,6 +1564,7 @@ function updateTransferAccountSummary() {
 
 let transferRecipientLookupTimer = null;
 let transferRecipientLookupValue = "";
+let transferRecipientLookupRequest = 0;
 
 async function lookupTransferRecipient() {
   const type = document.getElementById("tfTransferType")?.value || "internal";
@@ -1571,28 +1572,36 @@ async function lookupTransferRecipient() {
   const nameInput = document.getElementById("tfRecipient");
   const status = document.getElementById("tfRecipientLookupStatus");
   if (!numberInput || !nameInput || type !== "internal") return;
+
   const number = numberInput.value.trim().toUpperCase();
+  const requestId = ++transferRecipientLookupRequest;
   nameInput.value = "";
   transferRecipientLookupValue = "";
-  if (transferRecipientLookupTimer) clearTimeout(transferRecipientLookupTimer);
-  if (!number) { if(status) status.textContent = "Enter a HAVENCORE receiving number to find the recipient."; return; }
-  if (number.length < 8) { if(status) status.textContent = "Keep entering the complete receiving number."; return; }
-  if (status) status.textContent = "Looking up recipient…";
-  transferRecipientLookupTimer = setTimeout(async () => {
-    try {
-      const { data, error } = await supabaseClient.rpc("hc_lookup_transfer_recipient", { p_receiving_number: number });
-      if (error) throw error;
-      const recipient = Array.isArray(data) ? data[0] : data;
-      if (!recipient || !recipient.full_name) throw new Error("No HAVENCORE customer was found with that receiving number.");
-      if (numberInput.value.trim().toUpperCase() !== number) return;
-      nameInput.value = recipient.full_name;
-      transferRecipientLookupValue = number;
-      if (status) status.textContent = "Recipient found: " + recipient.full_name;
-    } catch (err) {
-      nameInput.value = "";
-      if (status) status.textContent = err.message || "Recipient lookup failed. Check the receiving number.";
-    }
-  }, 350);
+
+  if (!number) {
+    if (status) status.textContent = "Enter a HAVENCORE receiving number to identify the account owner.";
+    return;
+  }
+  if (!/^HC-\\d{12}$/.test(number)) {
+    if (status) status.textContent = "Enter the complete receiving number (HC- followed by 12 digits).";
+    return;
+  }
+
+  if (status) status.textContent = "Finding account owner…";
+  try {
+    const { data, error } = await supabaseClient.rpc("hc_lookup_transfer_recipient", { p_receiving_number: number });
+    if (requestId !== transferRecipientLookupRequest || numberInput.value.trim().toUpperCase() !== number) return;
+    if (error) throw error;
+    const recipient = Array.isArray(data) ? data[0] : data;
+    if (!recipient || !recipient.full_name) throw new Error("No HAVENCORE customer was found with that receiving number.");
+    nameInput.value = recipient.full_name;
+    transferRecipientLookupValue = number;
+    if (status) status.textContent = "Account owner: " + recipient.full_name;
+  } catch (err) {
+    if (requestId !== transferRecipientLookupRequest) return;
+    nameInput.value = "";
+    if (status) status.textContent = err.message || "Recipient lookup failed. Check the receiving number.";
+  }
 }
 
 function updateTransferTypeFields() {
