@@ -772,8 +772,8 @@ input:checked + .slider:before{transform:translateX(20px)}
             <form onsubmit="previewTransfer(event)">
               <div class="form-group"><label>Transfer Type</label><select id="tfTransferType" onchange="updateTransferTypeFields()"><option value="internal">Internal HAVENCORE Transfer</option><option value="international">International Wire Transfer</option></select></div>
               <div class="form-group"><label for="tfFromAccount">From Account</label><select id="tfFromAccount" name="fromAccount" required onchange="updateTransferAccountSummary()" style="width:100%;min-height:48px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172554"><option value="">Loading accounts...</option></select><small id="tfFromAccountSummary" style="display:block;margin-top:7px;color:var(--muted)">Choose the account you want to transfer from.</small></div>
-              <div class="form-group"><label>Recipient Full Name / Company</label><input type="text" id="tfRecipient" placeholder="Recipient name" required></div>
-              <div class="form-group"><label id="tfRecipientIdLabel">Recipient HAVENCORE Receiving Number</label><input type="text" id="tfRecipAcc" placeholder="Enter HAVENCORE receiving number" required></div>
+              <div class="form-group"><label for="tfRecipient">Recipient Name</label><input type="text" id="tfRecipient" placeholder="Enter a HAVENCORE receiving number to find the recipient" readonly required><small id="tfRecipientLookupStatus" style="display:block;margin-top:7px;color:var(--muted)">The recipient name will appear automatically after a valid receiving number is entered.</small></div>
+              <div class="form-group"><label id="tfRecipientIdLabel" for="tfRecipAcc">Recipient HAVENCORE Receiving Number</label><input type="text" id="tfRecipAcc" placeholder="Enter HAVENCORE receiving number" required autocomplete="off" oninput="lookupTransferRecipient()"></div>
               <div class="form-group hidden" id="tfBankGroup"><label>Recipient Bank</label><input type="text" id="tfBank" placeholder="e.g., Barclays Bank PLC"></div>
               <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
                 <div class="form-group"><label>Amount</label><input type="number" id="tfAmount" min="0.01" step="0.01" placeholder="0.00" required></div>
@@ -1561,22 +1561,62 @@ function updateTransferAccountSummary() {
     : "No account is currently available to transfer from.";
 }
 
+let transferRecipientLookupTimer = null;
+let transferRecipientLookupValue = "";
+
+async function lookupTransferRecipient() {
+  const type = document.getElementById("tfTransferType")?.value || "internal";
+  const numberInput = document.getElementById("tfRecipAcc");
+  const nameInput = document.getElementById("tfRecipient");
+  const status = document.getElementById("tfRecipientLookupStatus");
+  if (!numberInput || !nameInput || type !== "internal") return;
+  const number = numberInput.value.trim().toUpperCase();
+  nameInput.value = "";
+  transferRecipientLookupValue = "";
+  if (transferRecipientLookupTimer) clearTimeout(transferRecipientLookupTimer);
+  if (!number) { if(status) status.textContent = "Enter a HAVENCORE receiving number to find the recipient."; return; }
+  if (number.length < 8) { if(status) status.textContent = "Keep entering the complete receiving number."; return; }
+  if (status) status.textContent = "Looking up recipient…";
+  transferRecipientLookupTimer = setTimeout(async () => {
+    try {
+      const { data, error } = await supabaseClient.rpc("hc_lookup_transfer_recipient", { p_receiving_number: number });
+      if (error) throw error;
+      const recipient = Array.isArray(data) ? data[0] : data;
+      if (!recipient || !recipient.full_name) throw new Error("No HAVENCORE customer was found with that receiving number.");
+      if (numberInput.value.trim().toUpperCase() !== number) return;
+      nameInput.value = recipient.full_name;
+      transferRecipientLookupValue = number;
+      if (status) status.textContent = "Recipient found. Check the name before continuing.";
+    } catch (err) {
+      nameInput.value = "";
+      if (status) status.textContent = err.message || "Recipient lookup failed. Check the receiving number.";
+    }
+  }, 350);
+}
+
 function updateTransferTypeFields() {
   const type = document.getElementById("tfTransferType")?.value || "internal";
   const bankGroup = document.getElementById("tfBankGroup");
   const bankInput = document.getElementById("tfBank");
   const label = document.getElementById("tfRecipientIdLabel");
   const recipientInput = document.getElementById("tfRecipAcc");
+  const nameInput = document.getElementById("tfRecipient");
+  const status = document.getElementById("tfRecipientLookupStatus");
   if (type === "international") {
     bankGroup?.classList.remove("hidden");
     if (bankInput) bankInput.required = true;
     if (label) label.textContent = "Recipient IBAN / Account Number";
     if (recipientInput) recipientInput.placeholder = "Enter recipient IBAN or account number";
+    if (nameInput) { nameInput.readOnly = false; nameInput.value = ""; nameInput.placeholder = "Enter recipient name as supplied by their bank"; }
+    if (status) status.textContent = "For international wires, enter the beneficiary name exactly as provided by their bank.";
   } else {
     bankGroup?.classList.add("hidden");
     if (bankInput) { bankInput.required = false; bankInput.value = ""; }
     if (label) label.textContent = "Recipient HAVENCORE Receiving Number";
     if (recipientInput) recipientInput.placeholder = "Enter HAVENCORE receiving number";
+    if (nameInput) { nameInput.readOnly = true; nameInput.value = ""; nameInput.placeholder = "Recipient name will be found automatically"; }
+    if (status) status.textContent = "The recipient name will appear automatically after a valid receiving number is entered.";
+    lookupTransferRecipient();
   }
 }
 function previewTransfer(e) {
@@ -1588,6 +1628,11 @@ function previewTransfer(e) {
   if (!acc) { alert("Please choose an available From Account before continuing."); sourceSelect?.focus(); return; }
   const recipient = document.getElementById("tfRecipient").value.trim();
   const recipAcc = document.getElementById("tfRecipAcc").value.trim();
+  if (transferType === "internal" && transferRecipientLookupValue !== recipAcc.toUpperCase()) {
+    alert("Enter a valid HAVENCORE receiving number and wait for the recipient name to be found.");
+    document.getElementById("tfRecipAcc")?.focus();
+    return;
+  }
   const bank = transferType === "international" ? document.getElementById("tfBank").value.trim() : "HAVENCORE FINANCE";
   const amount = parseFloat(document.getElementById("tfAmount").value);
   const currency = document.getElementById("tfCurrency").value;
