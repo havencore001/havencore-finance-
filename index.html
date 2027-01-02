@@ -1335,7 +1335,7 @@ function applyUserToUI(fullName, email) {
   document.getElementById("headerAvatarFallback").textContent = initials;
   document.getElementById("rcpSender").textContent = `${fullName} (.... 4829)`;
   if (!document.getElementById("profilePreviewAvatar").querySelector("img")) document.getElementById("profilePreviewAvatar").textContent = initials;
-  const photoUrl = supabaseClient.auth.getUser().then(({data}) => data.user?.user_metadata?.profile_photo_url).then(url => { if (url) displayProfilePicture(url); }).catch(() => {});
+  loadSavedProfilePicture().catch(() => {});
 }
 
 // ==================== DASHBOARD LOGIC ====================
@@ -1874,12 +1874,12 @@ async function updateProfilePicture(e) {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = user.id + "/avatar." + ext;
   const { error: uploadError } = await supabaseClient.storage.from("profile-photos").upload(path, file, { upsert: true, contentType: file.type });
-  if (uploadError) { alert("Profile picture could not be saved. Check that the Supabase profile-photos bucket and its upload policy are set up. " + uploadError.message); return; }
-  const { data: urlData } = supabaseClient.storage.from("profile-photos").getPublicUrl(path);
-  const photoUrl = urlData.publicUrl + "?v=" + Date.now();
-  const { error: metadataError } = await supabaseClient.auth.updateUser({ data: { profile_photo_url: photoUrl } });
+  if (uploadError) { alert("Profile picture could not be saved. Check that the private Supabase profile-photos bucket and its upload policies are set up. " + uploadError.message); return; }
+  const { error: metadataError } = await supabaseClient.auth.updateUser({ data: { profile_photo_path: path }, });
   if (metadataError) { alert("Image uploaded, but the profile could not be updated: " + metadataError.message); return; }
-  displayProfilePicture(photoUrl);
+  const { data: signedData, error: signedError } = await supabaseClient.storage.from("profile-photos").createSignedUrl(path, 60 * 60);
+  if (signedError || !signedData?.signedUrl) { alert("Image uploaded, but it could not be displayed. Check the bucket's read policy. " + (signedError?.message || "")); return; }
+  displayProfilePicture(signedData.signedUrl);
   alert("Your profile picture has been saved to your account.");
 }
 function displayProfilePicture(url) {
@@ -1889,6 +1889,13 @@ function displayProfilePicture(url) {
   const img = document.getElementById("headerAvatarImg");
   if (img) { img.src = url; img.classList.remove("hidden"); }
   document.getElementById("headerAvatarFallback")?.classList.add("hidden");
+}
+async function loadSavedProfilePicture() {
+  const { data: userData } = await supabaseClient.auth.getUser();
+  const path = userData.user?.user_metadata?.profile_photo_path;
+  if (!path) return;
+  const { data, error } = await supabaseClient.storage.from("profile-photos").createSignedUrl(path, 60 * 60);
+  if (!error && data?.signedUrl) displayProfilePicture(data.signedUrl);
 }
 
 async function updatePassword(e) {
